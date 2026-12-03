@@ -304,7 +304,7 @@
           <div class="tabs__say">
             <p data-say="1">Π = 1: the burn lasts about one periapsis timescale. It keeps η = 0.982 of the impulsive Oberth bonus and loses about 1% of its Δv.</p>
             <p data-say="2">Π = 10: the same Δv, spread over a burn ten times longer. η falls to 0.636, and 20.9% of the Δv is lost.</p>
-            <p data-say="3">Π = 100: η falls to 0.192. Across all 1,143 families in the sweep, half the bonus is gone at Π between 8.4 and 40.</p>
+            <p data-say="3">Π = 100: η falls to 0.192. Across all 1,143 families in the sweep, the energy efficiency halves at Π between 8.4 and 40, with a median of 26.</p>
           </div>
         </div>
 
@@ -738,8 +738,8 @@
           <article class="card">
             <p class="card__k">Verification</p>
             <dl class="spec">
-              <div><dt>Tests passing</dt><dd>509</dd></div>
-              <div><dt>Fresh-clone rebuild</dt><dd>56 / 56 outputs identical</dd></div>
+              <div><dt>Tests passing, latest audit</dt><dd>600</dd></div>
+              <div><dt>Fresh-clone rebuild</dt><dd>69 / 69 outputs identical</dd></div>
               <div><dt>Sweep</dt><dd>135,720 runs · 0 errors</dd></div>
               <div><dt>Sweep η error, 99th percentile</dt><dd>3.3×10⁻⁸</dd></div>
               <div><dt>Rebuild, one command</dt><dd>43–79 min</dd></div>
@@ -778,11 +778,16 @@
           </ul>
 
           <p class="beat__note">Not yet a paper. The repository holds a working outline, the figures and
-            the numbers behind it, and has been in feature freeze since 6 October. The only planned
-            follow-up is the check against Robbins (1966).</p>
+            the numbers behind it. The analysis has been frozen since 6 October; the work since is an
+            interactive article and explorer, published from the same numbers files. The only planned
+            follow-up to the analysis is the check against Robbins (1966).</p>
 
+          <a class="repo" href="https://vyom-aggarwal.github.io/oberth-efficiency-atlas/" target="_blank" rel="noopener">
+            <span class="repo__k">Interactive article · the figures, live, and the explorer</span>
+            <span class="repo__v">vyom-aggarwal.github.io/oberth-efficiency-atlas</span>
+          </a>
           <a class="repo" href="https://github.com/vyom-aggarwal/oberth-efficiency-atlas" target="_blank" rel="noopener">
-            <span class="repo__k">Repository · reproducible from a clean clone, with a self-contained explorer</span>
+            <span class="repo__k">Repository · reproducible from a clean clone</span>
             <span class="repo__v">github.com/vyom-aggarwal/oberth-efficiency-atlas</span>
           </a>
         </div>
@@ -816,8 +821,8 @@
         <span class="steps4__dot" aria-hidden="true"></span>
         <p class="steps4__no mono">02</p>
         <h3 class="steps4__title">Reproduce</h3>
-        <p class="steps4__body">From a clean clone, with one command. The Oberth atlas rebuilds 56 of
-          56 outputs identically, behind 509 passing tests.</p>
+        <p class="steps4__body">From a clean clone, with one command. The Oberth atlas's latest audit
+          rebuilt 69 of 69 outputs identically, with 600 tests passing.</p>
       </li>
       <li class="steps4__item" data-reveal style="--d: 2">
         <span class="steps4__dot" aria-hidden="true"></span>
