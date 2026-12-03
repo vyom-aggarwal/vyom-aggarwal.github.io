@@ -9,7 +9,7 @@
    and navigates.
    ═══════════════════════════════════════════════════════════ */
 
-import { initCursor } from './cursor.js?v=b883e0b3';
+import { initCursor } from './cursor.js?v=0b04ffae';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -110,7 +110,7 @@ const toggleTheme = (() => {
   };
 
   const boot = () => {
-    import('./terrain.js?v=b883e0b3')
+    import('./terrain.js?v=0b04ffae')
       .then(({ initTerrain }) => initTerrain(canvas, { reducedMotion, onRead }))
       .catch(() => { /* the hero is the type on the sheet without it */ });
   };

@@ -17,7 +17,7 @@ const STEP_NAMES = ['Premise', 'Apparatus', 'Injection', 'Method', 'Measurement'
 const SIM_PHASES = [
   { at: 0.00, status: 'Nominal gait',        detail: 'base policy · healthy',       tone: 'ok' },
   { at: 0.40, status: 'Fault injected',      detail: 'joint_lock · step 200',       tone: 'bad' },
-  { at: 0.52, status: 'Residual engaged',    detail: 'correcting around the fault', tone: 'warn' },
+  { at: 0.52, status: 'Residual engaged',    detail: 'schematic · the intended mechanism', tone: 'warn' },
   { at: 0.67, status: 'Correcting',          detail: 'schematic · not a measured trial', tone: 'ok' },
 ];
 
@@ -32,8 +32,8 @@ function startSim(slug, d) {
 
   const kind = canvas.dataset.sim;
   const load = kind === 'fault'
-    ? import('./demos.js?v=b883e0b3').then(({ initQuadruped }) => initQuadruped(canvas, { reducedMotion: reduced }))
-    : import('./flyby.js?v=b883e0b3').then(({ initFlyby }) => initFlyby(canvas, d, { reducedMotion: reduced }));
+    ? import('./demos.js?v=0b04ffae').then(({ initQuadruped }) => initQuadruped(canvas, { reducedMotion: reduced }))
+    : import('./flyby.js?v=0b04ffae').then(({ initFlyby }) => initFlyby(canvas, d, { reducedMotion: reduced }));
 
   load.then((rig) => {
     sims.set(slug, rig);

@@ -188,6 +188,7 @@
 .beat__title em { color: var(--accent); }
 .beat__body { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.7; max-width: var(--measure); }
 .beat__body b { color: var(--ink); font-weight: 500; }
+.beat__body + .beat__body { margin-top: 12px; }
 .beat__meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s-3); }
 .beat__meta span {
   padding: 5px 10px; border-radius: var(--r-pill);

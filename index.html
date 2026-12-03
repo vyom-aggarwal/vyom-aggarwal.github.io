@@ -37,11 +37,11 @@
 
 <link rel="preload" href="assets/fonts/Geist-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GeistMono-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css?v=b883e0b3">
-<link rel="stylesheet" href="assets/css/base.css?v=b883e0b3">
-<link rel="stylesheet" href="assets/css/hero.css?v=b883e0b3">
-<link rel="stylesheet" href="assets/css/sections.css?v=b883e0b3">
-<link rel="stylesheet" href="assets/css/projects.css?v=b883e0b3">
+<link rel="stylesheet" href="assets/css/tokens.css?v=0b04ffae">
+<link rel="stylesheet" href="assets/css/base.css?v=0b04ffae">
+<link rel="stylesheet" href="assets/css/hero.css?v=0b04ffae">
+<link rel="stylesheet" href="assets/css/sections.css?v=0b04ffae">
+<link rel="stylesheet" href="assets/css/projects.css?v=0b04ffae">
 
 <noscript><style>
   /* The project write-ups exist only inside these dialogs, so without
@@ -249,7 +249,7 @@
           <h3 class="slide__title" id="slide-a-title">Fault-tolerant control</h3>
           <p class="slide__line">Exploring how a simulated quadruped can remain capable after an
             actuator failure.</p>
-          <p class="slide__state mono"><i class="dot dot--live" aria-hidden="true"></i>Adapter built · correction channel under test</p>
+          <p class="slide__state mono"><i class="dot dot--live" aria-hidden="true"></i>Baseline measured · no adaptive method beats a constant yet</p>
           <button class="btn btn--line" type="button" aria-haspopup="dialog" data-open="fault-tolerant-control" data-magnet>
             Read the write-up <span class="arr" aria-hidden="true">→</span>
           </button>
@@ -260,9 +260,9 @@
             <li class="tabs__tab"><span class="mono">03</span>Correction<i class="tabs__bar"></i></li>
           </ol>
           <div class="tabs__say">
-            <p data-say="1">Trained on a robot that never breaks: twelve joints in PyBullet, PPO across ten seeds, and all ten converged to a usable gait.</p>
-            <p data-say="2">At step 200 something fails. Here it is joint_lock, one of five fault families: three corrupt what the robot can do, two what it knows.</p>
-            <p data-say="3">A twelve-number residual corrects around the fault without retraining the policy. It is built; its evaluation under faults has not been run yet.</p>
+            <p data-say="1">Trained on a robot that never breaks: twelve joints in PyBullet, PPO across ten seeds, and all ten converged to a usable gait, at 0.544 m/s against a 0.5 m/s command.</p>
+            <p data-say="2">Mid-walk, something fails: here joint_lock, one of five fault families. Unadapted recovery runs from 0% under actuation delay to 65% under sensor noise.</p>
+            <p data-say="3">A constant beat the first adaptive controller: faster on nine held-out policies, with no detectable difference in falls. The residual is built, not yet run under faults.</p>
           </div>
         </div>
 
@@ -389,7 +389,7 @@
               down to 60&nbsp;Hz control. PPO trained across <b>ten seeds at 1.5M timesteps</b> —
               all ten converged to a usable gait, so every one of them is in the experiment.</p>
             <div class="beat__meta">
-              <span>34-dim observation</span><span>12-dim action</span><span>0.5 m/s target</span><span>~8.4 h laptop CPU</span>
+              <span>36-dim observation</span><span>12-dim action</span><span>0.5 m/s target</span><span>~8.4 h laptop CPU</span>
             </div></div>
         <article class="card">
         <p class="card__k">Training reliability</p>
@@ -398,6 +398,7 @@
           <div><dt>Converged</dt><dd>10 / 10 · 100%</dd></div>
           <div><dt>Excluded</dt><dd>None</dd></div>
           <div><dt>Commanded</dt><dd>0.500 m/s</dd></div>
+          <div><dt>Walked, across seeds</dt><dd>0.544 ± 0.039 m/s</dd></div>
           <div><dt>Wall clock</dt><dd>~8.4 h</dd></div>
         </dl>
         <p class="note">Every seed reached a usable gait on this run, so none were held out
@@ -408,11 +409,12 @@
       <article class="step" data-step="3" aria-label="Step 3 of 6, Injection">
         <div class="beat">
             <p class="beat__no">03 — Injection</p>
-            <h3 class="beat__title">At step 200, <em>something fails</em>.</h3>
+            <h3 class="beat__title">Mid-walk, <em>something fails</em>.</h3>
             <p class="beat__body">Five fault families on a matched seed set, so every fault type is
               compared against identical initial conditions. Three corrupt the <b>physics</b> —
               what the robot can do. Two corrupt the <b>observations</b> — what the robot
-              knows.</p>
+              knows. The fault lands at a random step between 150 and 249, and the next
+              <b>700 steps (11.7&nbsp;s)</b> are scored, long enough for a slow fall to show.</p>
             <div class="beat__meta">
               <span>torque_limit</span><span>joint_lock</span><span>actuation_delay</span><span>sensor_dropout</span><span>sensor_noise</span>
             </div></div>
@@ -427,24 +429,30 @@
               fault detector. The ablation is <b>fixed</b> versus <b>re-identified online by recursive
               least squares</b>: does learning the damaged dynamics buy anything over correcting with a
               model of the undamaged ones?</p>
-            <p class="beat__note">Built, with the influence matrix fit on all ten seeds. Its first
-              test was a negative result.</p></div>
+            <p class="beat__body">A second mechanism needs no model at all: shrink the gait's
+              <b>amplitude</b> when the torso starts to tilt or oscillate, and let it grow back when
+              things settle. It calibrates on the robot's own first two seconds of walking, so it needs
+              no fault detector either.</p>
+            <p class="beat__note">The residual is built as a library, with an influence matrix fit on
+              all ten seeds, but no script runs it closed-loop yet. The amplitude controller has been
+              run, and lost to a constant (step 06).</p></div>
         <article class="card">
-        <p class="card__k">First probe · seed 0</p>
+        <p class="card__k">Offset authority · four policies</p>
         <dl class="spec">
-          <div><dt>Forward-column agreement</dt><dd>cos 0.29</dd></div>
-          <div><dt>Lateral · yaw agreement</dt><dd>0.77 · 0.75</dd></div>
-          <div><dt>Best forward change, offset</dt><dd>≈ 0.055 m/s</dd></div>
-          <div><dt>Settled deficit, torque_limit</dt><dd>0.106 m/s</dd></div>
-          <div><dt>Settled deficit, joint_lock</dt><dd>0.099 m/s</dd></div>
-          <div><dt>Settled deficit, delay (5)</dt><dd>0.197 m/s</dd></div>
+          <div><dt>Ceiling, share of settled deficit</dt><dd>8 – 65%</dd></div>
+          <div><dt>Seed 1, 95% interval</dt><dd>21% to 108%</dd></div>
+          <div><dt>Seed 4, 95% interval</dt><dd>−12% to 47%</dd></div>
+          <div><dt>Seed 7, 95% interval</dt><dd>−9% to 25%</dd></div>
+          <div><dt>Tripling the request</dt><dd>−0.049 to +0.009 m/s</dd></div>
+          <div><dt>Forward-row agreement</dt><dd>cos 0.29 – 0.77</dd></div>
         </dl>
-        <p class="note">Independent halves of the fit disagreed about how joint offsets move
-          forward speed. Holding one offset for a whole episode showed why: the change saturates
-          near 0.055 m/s however much is asked for, and the same holds on a damaged robot. The base
-          policy tracks velocity in closed loop, so it cancels a posture offset. That is authority,
-          not noise — more data would not fix it. The correction has to act on <b>gait
-          amplitude</b> instead; that probe is written and not yet run.</p>
+        <p class="note">How much speed can a held joint offset buy back? A first reading on seed 0
+          suggested a ceiling near 0.055 m/s. It did not replicate on the three held-out policies
+          and is withdrawn: one interval cannot rule out closing the deficit, two cannot be told
+          apart from zero. What did replicate is that asking for three times the correction
+          (+0.20 m/s) barely changes what arrives. That fits the base policy cancelling the offset,
+          and it also fits a weakly identified influence matrix aiming it badly, so the claim is
+          about the correction this residual would apply, not a bound on every offset.</p>
       </article>
       </article>
       <article class="step" data-step="5" aria-label="Step 5 of 6, Measurement">
@@ -453,32 +461,30 @@
             <h3 class="beat__title">First, build an instrument <em>worth trusting</em>.</h3>
             <p class="beat__body">The original recovery criterion latched onto the first instantaneous
               velocity crossing and scored ~100% recovery on every fault — including 100%
-              recovery alongside a 36.5% fall rate, which cannot both be true. It was rebuilt:
-              velocity smoothed over a 30-step causal window, <b>degradation has to be observed before
-              recovery can be</b>, the speed must hold for 30 consecutive steps, and a trial that falls
-              is never scored as recovered.</p>
-            <p class="beat__note">Every recovery number predating that change was discarded.</p>
-            <p class="beat__note">Revised again on 22 September: degradation and recovery are now
-              judged on 2-second windows, about six strides, and the lasting deficit is recorded
-              separately from the worst transient dip. The Baseline A table predates that revision
-              and is due a re-run.</p></div>
+              recovery alongside a 36.5% fall rate, which cannot both be true. It has been rebuilt
+              twice. Now <b>degradation has to be observed before recovery can be</b>, both are judged
+              on 2-second windows (about six strides), recovery has to <b>hold through the last two
+              seconds</b> of the window, and a trial that falls is never scored as recovered.</p>
+            <p class="beat__note">Every recovery number predating the first rebuild was discarded.</p>
+            <p class="beat__note">The second revision lowered every recovery rate, because early
+              returns to speed often did not hold: sensor_noise went from 82.3% to 65.0%, joint_lock
+              from 53.7% to 29.6%. The table in step 06 is the re-run.</p></div>
         <article class="card">
         <p class="card__k">Build status</p>
         <ul class="checklist">
           <li data-state="done"><i></i>Fault-injectable environment</li>
           <li data-state="done"><i></i>PPO base policy · 10 seeds</li>
-          <li data-state="done"><i></i>Recovery criterion rebuilt</li>
-          <li data-state="done"><i></i>Baseline A evaluation</li>
+          <li data-state="done"><i></i>Recovery criterion · 2 s windows</li>
+          <li data-state="done"><i></i>Baseline A · 700-step window, 10 seeds</li>
           <li data-state="done"><i></i>Across-seed aggregation</li>
-          <li data-state="done"><i></i>Residual adapter · fixed and RLS modes</li>
           <li data-state="done"><i></i>Influence matrix · 10 seeds</li>
-          <li data-state="done"><i></i>Offset authority probe · negative</li>
-          <li data-state="partial"><i></i>Settled deficit · seed 0 only</li>
-          <li data-state="partial"><i></i>Severity sweep · seed 0 only</li>
-          <li data-state="partial"><i></i>Gait-amplitude probe · written, not run</li>
-          <li data-state="todo"><i></i>Baseline A re-run · 2 s criterion</li>
+          <li data-state="done"><i></i>Amplitude controller vs constants · 9 held-out policies</li>
+          <li data-state="done"><i></i>Paired statistics · Wilcoxon, Holm</li>
+          <li data-state="partial"><i></i>Residual adapter · library only, not run closed-loop</li>
+          <li data-state="partial"><i></i>Offset authority · 4 policies, not replicated</li>
+          <li data-state="partial"><i></i>Delay severity sweep · seed 0 only</li>
           <li data-state="todo"><i></i>H3 held-out fault split</li>
-          <li data-state="todo"><i></i>Adapter evaluated under faults</li>
+          <li data-state="todo"><i></i>Residual evaluated under faults</li>
           <li data-state="todo"><i></i>Baseline B · full retraining</li>
         </ul>
       </article>
@@ -487,57 +493,93 @@
         <div class="beat">
             <p class="beat__no">06 — Finding</p>
             <h3 class="beat__title">The faults <em>separate cleanly</em>.</h3>
-            <p class="beat__body">Unadapted recovery runs from <b>1.2% on actuation_delay</b> to
-              <b>82.3% on sensor_noise</b>. Every actuation-side fault is less recoverable than both
-              sensor-side faults, with no overlap — which makes the physics/sensor distinction a
-              measured property of the system rather than a labelling convention, and a defensible
-              axis for the H3 generalization split.</p>
-            <p class="beat__note">Real headroom for an adaptation method to demonstrate an effect.</p></div>
+            <p class="beat__body">Unadapted recovery runs from <b>0% on actuation_delay</b> to
+              <b>65.0% on sensor_noise</b>. On every one of the ten seeds, both actuation-side faults
+              are less recoverable than both sensor-side faults — which makes the physics/sensor
+              distinction a measured property of the system rather than a labelling convention, and
+              a defensible axis for the H3 generalization split.</p>
+            <p class="beat__note">Real headroom on the physics side. The sensor faults leave a lasting
+              deficit of only 0.009–0.019 m/s, so there is little there for any method to recover.</p></div>
         <div class="tablewrap">
       <table class="rtable">
-        <caption>Baseline A · no adaptation · 10 seeds × 100 trials · ± is spread across seeds, shown where the aggregation reports one · scored before the 22 September criterion revision</caption>
+        <caption>Baseline A · no adaptation · 10 seeds × ~100 trials · 700-step (11.7 s) window · ± is spread across seeds</caption>
         <thead>
           <tr>
             <th scope="col">Fault (severity)</th>
             <th scope="col">Degraded</th>
-            <th scope="col">Vel. drop</th>
             <th scope="col">Recovery</th>
             <th scope="col">Falls</th>
-            <th scope="col">Recovery time</th>
+            <th scope="col">Settled deficit, m/s</th>
+            <th scope="col">Recovery time, s</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>actuation_delay (10 steps)</td><td>100.0%</td><td>98.5%</td><td>1.2% ± 1.4</td><td><b>78.5% ± 12.2</b></td><td>2.340 s ± 0.617</td></tr>
-          <tr data-power><td>torque_limit (0.2×)</td><td>93.7%</td><td>57.4%</td><td>43.1% ± 8.4</td><td>31.1% ± 11.1</td><td>1.679 s ± 0.340</td></tr>
-          <tr data-power><td>joint_lock</td><td>94.9%</td><td>49.8%</td><td>53.7% ± 8.2</td><td>4.2% ± 8.2</td><td>1.896 s ± 0.180</td></tr>
-          <tr><td>sensor_dropout</td><td>83.9%</td><td>31.7%</td><td>79.6% ± 7.5</td><td>2.6% ± 4.6</td><td>1.729 s ± 0.146</td></tr>
-          <tr><td>sensor_noise (σ 0.3)</td><td>84.7%</td><td>29.3%</td><td>82.3% ± 8.2</td><td>2.0% ± 4.6</td><td>1.622 s ± 0.141</td></tr>
+          <tr><td>actuation_delay (10 steps)</td><td>99.9%</td><td>0.0% ± 0.0</td><td><b>97.7% ± 2.7</b></td><td>0.321 ± 0.048 †</td><td>—</td></tr>
+          <tr data-power><td>torque_limit (0.2×)</td><td>84.2%</td><td>20.6% ± 6.2</td><td>40.8% ± 8.6</td><td>0.117 ± 0.048</td><td>6.64 ± 0.47</td></tr>
+          <tr data-power><td>joint_lock</td><td>85.2%</td><td>29.6% ± 4.8</td><td>8.1% ± 12.3</td><td>0.137 ± 0.035</td><td>7.37 ± 0.48</td></tr>
+          <tr><td>sensor_dropout</td><td>60.3%</td><td>56.8% ± 10.0</td><td>5.8% ± 9.3</td><td>0.019 ± 0.014</td><td>6.84 ± 0.47</td></tr>
+          <tr><td>sensor_noise (σ 0.3)</td><td>59.4%</td><td>65.0% ± 13.1</td><td>4.1% ± 9.0</td><td>0.009 ± 0.014</td><td>6.57 ± 0.59</td></tr>
         </tbody>
       </table>
     </div>
         <p class="note" style="max-width: var(--measure)">Recovery is <b>conditional on degradation</b> — of the trials
-      where the fault measurably slowed the robot, the fraction that returned to pre-fault speed
-      and held it. Trials the fault never affected are counted under Degraded rather than scored
-      as recoveries. <b>torque_limit</b> and <b>joint_lock</b> are the highest-power test cases:
-      recovery sits mid-range at 43.1% and 53.7%, so an adaptation method has room to move it
-      without running into a floor or a ceiling. <b>actuation_delay</b> is the severe end —
-      it topples the robot in 78.5% of trials and almost never recovers.</p>
+      where the fault measurably slowed the robot, the fraction that returned to within 15% of
+      pre-fault speed and held it. Settled deficit is the speed still missing over the last two
+      seconds, the lasting loss a correction would have to restore. <b>torque_limit</b> and
+      <b>joint_lock</b> are the highest-power test cases: the largest lasting deficits short of the
+      delay, with recovery low enough that an adaptation method has room to move it.
+      <b>actuation_delay</b> is saturated at this severity — it topples the robot in 97.7% of
+      trials. † Its settled deficit rests on the 23 trials, from six seeds, that did not fall:
+      indicative only.</p>
         <div class="step__pair"><article class="card">
         <p class="card__k">Per-seed recovery range</p>
         <dl class="spec">
-          <div><dt>actuation_delay</dt><dd>0 – 4%</dd></div>
-          <div><dt>torque_limit</dt><dd>32 – 60%</dd></div>
-          <div><dt>joint_lock</dt><dd>41 – 68%</dd></div>
-          <div><dt>sensor_dropout</dt><dd>68 – 88%</dd></div>
-          <div><dt>sensor_noise</dt><dd>64 – 94%</dd></div>
+          <div><dt>actuation_delay</dt><dd>0 – 0%</dd></div>
+          <div><dt>torque_limit</dt><dd>10 – 30%</dd></div>
+          <div><dt>joint_lock</dt><dd>24 – 39%</dd></div>
+          <div><dt>sensor_dropout</dt><dd>42 – 68%</dd></div>
+          <div><dt>sensor_noise</dt><dd>36 – 79%</dd></div>
         </dl>
-        <p class="note"><b>actuation_delay</b> is narrow only because it sits on the floor
-          — every seed fails it. The other four spread 20 to 30 points, none of them wide
-          enough to trip the 40-point flag, so no fault is strongly seed-dependent on this run.</p>
+        <p class="note"><b>actuation_delay</b> has no spread only because it sits on the floor
+          — every seed fails it. <b>sensor_noise</b> varies most, 43 points between seeds, and the
+          aggregation flags it as high-variance; the physics faults spread 15 to 20 points.</p>
       </article></div>
-        <a class="repo" href="https://github.com/vyom-aggarwal/fault-recovery-quadruped-rl" target="_blank" rel="noopener">
-      <span class="repo__k">Repository · reproducible from a clean clone</span>
-      <span class="repo__v">github.com/vyom-aggarwal/fault-recovery-quadruped-rl</span>
+
+        <h3 class="proj__sub">A constant beats the <em>first adaptive controller</em>.</h3>
+        <p class="beat__body">Under an actuation delay of unknown severity, 2 to 20 steps, walking with
+          a fixed 80% gait amplitude was faster than every configuration of the adaptive amplitude
+          controller on <b>nine held-out policies</b>, and no difference in falls was detected. The
+          claim was fixed on the tuning seed before the held-out run, and the policy, not the trial,
+          is the unit of analysis.</p>
+        <div class="tablewrap">
+      <table class="rtable">
+        <caption>Policies 1–9 · actuation_delay, severities 2–20 · exact Wilcoxon signed-rank, Holm-corrected across 6 tests · bootstrap 95% intervals over policies</caption>
+        <thead>
+          <tr>
+            <th scope="col">Adaptive config</th>
+            <th scope="col">Speed gain of fixed 0.80</th>
+            <th scope="col">95% CI</th>
+            <th scope="col">Adj. p</th>
+            <th scope="col">Fall difference</th>
+            <th scope="col">95% CI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>k = 1.0</td><td><b>+0.091 m/s</b></td><td>+0.063 – +0.117</td><td>0.023</td><td>+0.4 pt</td><td>−2.5 – +2.9</td></tr>
+          <tr><td>k = 2.0</td><td><b>+0.075 m/s</b></td><td>+0.050 – +0.102</td><td>0.023</td><td>−1.0 pt</td><td>−4.1 – +2.1</td></tr>
+          <tr><td>k = 3.0</td><td><b>+0.072 m/s</b></td><td>+0.042 – +0.097</td><td>0.031</td><td>−1.7 pt</td><td>−3.6 – +0.6</td></tr>
+        </tbody>
+      </table>
+    </div>
+        <p class="note" style="max-width: var(--measure)">Why it loses: the controller backs off
+      correctly, then climbs back toward an amplitude that falls. That rule assumes conditions
+      improve, and these faults are permanent. The result shows that this controller does not beat
+      a constant, not that no adaptive method could. The case for adaptation is the price of a
+      constant chosen for the worst case: the safest one tested walks at 0.152 m/s at the mildest
+      delay, against 0.504 m/s with no adaptation at all.</p>
+        <a class="repo" href="https://github.com/vyom-aggarwal/fault-tolerant-locomotion" target="_blank" rel="noopener">
+      <span class="repo__k">Repository · every table re-derivable from the committed data</span>
+      <span class="repo__v">github.com/vyom-aggarwal/fault-tolerant-locomotion</span>
     </a>
       </article>
         </div>
@@ -1010,8 +1052,8 @@
 }
 </script>
 
-<script type="module" src="assets/js/hero.js?v=b883e0b3"></script>
-<script type="module" src="assets/js/projects.js?v=b883e0b3"></script>
-<script type="module" src="assets/js/sections.js?v=b883e0b3"></script>
+<script type="module" src="assets/js/hero.js?v=0b04ffae"></script>
+<script type="module" src="assets/js/projects.js?v=0b04ffae"></script>
+<script type="module" src="assets/js/sections.js?v=0b04ffae"></script>
 </body>
 </html>
