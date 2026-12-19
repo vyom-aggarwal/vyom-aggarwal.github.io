@@ -110,7 +110,7 @@ dev server (uncompressed, HTTP/1.1, headless Chrome with software WebGL):
 
 | | Desktop | Mobile, simulated 4G |
 |---|---|---|
-| Performance | 100 | 83–85 |
+| Performance | 99–100 | 83–90 |
 | Accessibility | 100 | 100 |
 | Best practices | 100 | 100 |
 | SEO | 100 | 100 |
