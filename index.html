@@ -37,30 +37,31 @@
 
 <link rel="preload" href="assets/fonts/Geist-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css?v=a97deecb">
-<link rel="stylesheet" href="assets/css/base.css?v=a97deecb">
-<link rel="stylesheet" href="assets/css/hero.css?v=a97deecb">
-<link rel="stylesheet" href="assets/css/sections.css?v=a97deecb">
-<link rel="stylesheet" href="assets/css/panels.css?v=a97deecb">
-<link rel="stylesheet" href="assets/css/projects.css?v=a97deecb">
-<link rel="stylesheet" href="assets/css/footer.css?v=a97deecb">
+<link rel="stylesheet" href="assets/css/tokens.css?v=8835a635">
+<link rel="stylesheet" href="assets/css/base.css?v=8835a635">
+<link rel="stylesheet" href="assets/css/hero.css?v=8835a635">
+<!-- Only the first screen's styles block the first paint. The rest are
+     linked in the body, just before the sections that use them: a body
+     stylesheet holds back only what follows it. -->
 
 <noscript><style>
   /* The project write-ups exist only inside these dialogs, so without
      scripting they are shown inline instead of hidden. A crawler that
-     ignores scripts still reads every word. */
-  .proj:not([open]) {
+     ignores scripts still reads every word. html:not(.js) lifts these
+     above the body stylesheets, which load after this block. */
+  html:not(.js) .proj:not([open]) {
     display: block; position: static; width: auto; max-width: none;
     max-height: none; margin: var(--s-6) 0 0; box-shadow: none;
   }
-  .proj__inner { max-height: none; }
-  .proj__close, .stepper, .proj__stage, [data-open], .nav__cmd { display: none; }
-  .steps { height: auto !important; }
-  .step {
+  html:not(.js) .proj__inner { max-height: none; }
+  html:not(.js) .proj__close, html:not(.js) .stepper, html:not(.js) .proj__stage,
+  html:not(.js) [data-open], html:not(.js) .nav__cmd { display: none; }
+  html:not(.js) .steps { height: auto !important; }
+  html:not(.js) .step {
     position: static; opacity: 1; visibility: visible;
     border-top: 1px solid var(--hair);
   }
-  .nojs-note { display: block; }
+  html:not(.js) .nojs-note { display: block; }
 </style></noscript>
 </head>
 
@@ -173,6 +174,10 @@
 </section>
 
 <!-- ═══════════════ 01 · ABOUT ═══════════════ -->
+<link rel="stylesheet" href="assets/css/sections.css?v=8835a635">
+<link rel="stylesheet" href="assets/css/panels.css?v=8835a635">
+<link rel="stylesheet" href="assets/css/projects.css?v=8835a635">
+
 <section class="sec" id="profile" aria-labelledby="profile-title">
   <div class="wrap">
     <header class="sec__head">
@@ -1016,6 +1021,7 @@
 </main>
 
 <!-- ═══════════════ 06 · CONTACT ═══════════════ -->
+<link rel="stylesheet" href="assets/css/footer.css?v=8835a635">
 <footer class="foot band" id="contact">
   <div class="wrap">
     <header class="sec__head">
@@ -1108,8 +1114,8 @@
 }
 </script>
 
-<script type="module" src="assets/js/hero.js?v=a97deecb"></script>
-<script type="module" src="assets/js/projects.js?v=a97deecb"></script>
-<script type="module" src="assets/js/sections.js?v=a97deecb"></script>
+<script type="module" src="assets/js/hero.js?v=8835a635"></script>
+<script type="module" src="assets/js/projects.js?v=8835a635"></script>
+<script type="module" src="assets/js/sections.js?v=8835a635"></script>
 </body>
 </html>

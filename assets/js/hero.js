@@ -70,6 +70,15 @@ const toggleTheme = (() => {
 
 /* ── scroll progress and the current section ─────────────── */
 (function initBar() {
+  /* frosted glass only once the hero (and its live canvas) is out of
+     view: see the .nav__in note in base.css */
+  const nav = document.querySelector('.nav');
+  const hero = document.querySelector('.hero');
+  if (nav && hero) {
+    new IntersectionObserver(([e]) => nav.classList.toggle('is-glass', !e.isIntersecting),
+      { rootMargin: '-80px 0px 0px 0px' }).observe(hero);
+  }
+
   const bar = document.querySelector('.nav__progress');
   const links = Array.from(document.querySelectorAll('.nav__links a'));
   const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
@@ -105,7 +114,7 @@ const toggleTheme = (() => {
   };
 
   const boot = () => {
-    import('./terrain.js?v=a97deecb')
+    import('./terrain.js?v=8835a635')
       .then(({ initTerrain }) => initTerrain(canvas, { reducedMotion, onRead }))
       .catch(() => { /* the hero is the type on the sheet without it */ });
   };
@@ -140,7 +149,7 @@ const toggleTheme = (() => {
 })();
 
 /* ── live local time and the copy button (clock.js) ──────── */
-import('./clock.js?v=a97deecb').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
+import('./clock.js?v=8835a635').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
 
 /* ── entrances ─────────────────────────────────────────── */
 (function initReveal() {

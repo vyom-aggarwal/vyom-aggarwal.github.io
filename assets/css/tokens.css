@@ -71,6 +71,7 @@
   --terrain-strength: 0.6;
 
   --nav-bg: rgb(31 30 26 / 0.62);
+  --nav-solid: rgb(31 30 26 / 0.9);
   --scrim:  rgb(10 9 8 / 0.7);
   --shadow: 0 40px 120px -40px rgb(0 0 0 / 0.85);
   --lift:   0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.7);
@@ -107,6 +108,7 @@
   --terrain-strength: 0.75;
 
   --nav-bg: rgb(251 248 243 / 0.7);
+  --nav-solid: rgb(251 248 243 / 0.92);
   --scrim:  rgb(34 40 42 / 0.4);
   --shadow: 0 40px 120px -40px rgb(34 40 42 / 0.35);
   --lift:   0 1px 0 rgb(255 255 255 / 0.6) inset, 0 18px 40px -26px rgb(34 40 42 / 0.28);
