@@ -55,14 +55,9 @@
 }
 .mani__line--in { margin-left: 10%; }
 .mani__line--in2 { margin-left: 20%; }
-.mani__note { position: absolute; color: var(--accent); font-size: var(--fs-micro); line-height: 1; }
-.mani__note--a { top: 6%; right: 0; }
-.mani__note--b { top: 6%; right: 0; margin-top: 1.8em; }
-.mani__note--c { bottom: 24%; left: 0; }
 @media (max-width: 800px) {
   .mani__line--in { margin-left: 5%; }
   .mani__line--in2 { margin-left: 10%; }
-  .mani__note { display: none; }
 }
 
 .about {
