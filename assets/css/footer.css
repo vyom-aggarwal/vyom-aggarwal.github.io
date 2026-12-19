@@ -27,7 +27,7 @@
 
 /* ── the index ───────────────────────────────────────────── */
 .foot__index {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5) var(--col-gap);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.45fr); gap: var(--s-5) var(--col-gap);
   margin-top: clamp(64px, 8vw, 128px);
 }
 .foot__k {
@@ -57,7 +57,8 @@
   background: var(--raised); border: 1px solid var(--hair);
   min-width: 0;
 }
-.hello__mail a { flex: 1; min-width: 0; color: var(--ink); font-size: 0.875rem; overflow-wrap: anywhere; }
+.hello__mail a { flex: 1; min-width: 0; color: var(--ink); font-size: 0.875rem; white-space: nowrap; }
+@media (max-width: 380px) { .hello__mail a { white-space: normal; overflow-wrap: anywhere; } }
 .hello__mail a:hover { color: var(--accent); }
 .hello__copy {
   flex: none; padding: 5px 10px; border-radius: var(--r-pill);
@@ -75,7 +76,7 @@
 }
 .hello__open { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); margin-left: auto; }
 
-@media (max-width: 1100px) { .foot__index { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1200px) { .foot__index { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .foot__index { grid-template-columns: 1fr; } }
 
 /* ── the wordmark and the spec box ───────────────────────── */
@@ -120,7 +121,7 @@
 .foot__top:hover { border-color: var(--ink); translate: 0 -2px; }
 
 @media (max-width: 1000px) {
-  .specbox { position: static; margin: 0 0 var(--s-4) auto; width: max-content; }
+  .specbox { position: static; margin: var(--s-4) 0 0 auto; width: max-content; }
 }
 @media (max-width: 640px) { .foot__built { display: none; } }
 @media (max-width: 480px) { .specbox { width: 100%; grid-template-columns: repeat(3, 1fr); } }

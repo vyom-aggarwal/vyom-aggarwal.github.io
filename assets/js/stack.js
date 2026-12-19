@@ -47,10 +47,13 @@ export function initStack(root) {
     return b;
   });
 
-  /* The deck is as tall as its tallest card plus the two peeks. */
+  /* Every card takes the tallest card's height, so the two behind the
+     front one always peek out below it; the deck adds the two peeks. */
   const size = () => {
     let tallest = 0;
+    for (const c of cards) c.style.height = '';
     for (const c of cards) tallest = Math.max(tallest, c.offsetHeight);
+    for (const c of cards) c.style.height = `${tallest}px`;
     list.style.height = `${tallest + 2 * 14}px`;
   };
 

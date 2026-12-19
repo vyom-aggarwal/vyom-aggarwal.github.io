@@ -37,9 +37,9 @@ function lazy(selector, load) {
   }, { rootMargin: '300px 0px' });
   els.forEach((el) => io.observe(el));
 }
-lazy('[data-stack]', () => import('./stack.js?v=ebcbdba2').then((m) => m.initStack));
-lazy('[data-flip]', () => import('./flip.js?v=ebcbdba2').then((m) => m.initFlip));
-lazy('[data-roll]', () => import('./roll.js?v=ebcbdba2').then((m) => m.initRoll));
+lazy('[data-stack]', () => import('./stack.js?v=a97deecb').then((m) => m.initStack));
+lazy('[data-flip]', () => import('./flip.js?v=a97deecb').then((m) => m.initFlip));
+lazy('[data-roll]', () => import('./roll.js?v=a97deecb').then((m) => m.initRoll));
 
 /* ── the research slides ──────────────────────────────────
    Each slide pins (CSS) for three screens of scroll. This reads how
@@ -64,7 +64,7 @@ lazy('[data-roll]', () => import('./roll.js?v=ebcbdba2').then((m) => m.initRoll)
   /* ── the demos, stood up once, when the section is close ── */
   const demos = new Map();
   let loading = null;
-  const load = () => loading || (loading = import('./demos.js?v=ebcbdba2').then((mod) => {
+  const load = () => loading || (loading = import('./demos.js?v=a97deecb').then((mod) => {
     for (const s of slides) {
       const canvas = s.querySelector('[data-demo]');
       if (!canvas) continue;

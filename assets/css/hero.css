@@ -59,7 +59,7 @@
   letter-spacing: var(--track-display);
   color: var(--ink);
 }
-.hero__title .line { display: block; width: fit-content; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.hero__title .line { display: block; width: fit-content; overflow: hidden; padding-bottom: 0.22em; margin-bottom: -0.22em; }
 .hero__title .line > span { display: block; }
 .hero__title .line--serif { margin-left: 0.9em; }
 .hero__title em {
