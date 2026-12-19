@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    hero.js — the page chrome and the hero.
 
-   The theme toggle, the bar (menu, current section, the ruler),
+   The theme toggle, the bar (menu, current section, progress),
    the potential field and its readout, the entrances, the
    manifesto fill, the magnetic buttons, the ⌘K menu and the
    footer wordmark. All of it is enhancement: with this file
@@ -34,7 +34,7 @@ const toggleTheme = (() => {
   const flip = () => {
     const next = root.dataset.theme === 'light' ? 'dark' : 'light';
     root.dataset.theme = next;
-    meta?.setAttribute('content', next === 'light' ? '#F1F0EB' : '#0A0A0B');
+    meta?.setAttribute('content', next === 'light' ? '#F6F1EA' : '#181714');
     try { localStorage.setItem('theme', next); } catch (e) { /* private mode: fine */ }
     label();
   };
@@ -68,18 +68,16 @@ const toggleTheme = (() => {
   matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) set(false); });
 })();
 
-/* ── the ruler and the current section ───────────────────── */
+/* ── scroll progress and the current section ─────────────── */
 (function initBar() {
-  const ruler = document.querySelector('.ruler');
-  const pct = document.querySelector('.ruler__pct');
+  const bar = document.querySelector('.nav__progress');
   const links = Array.from(document.querySelectorAll('.nav__links a'));
   const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
 
   onScroll(() => {
     const max = document.documentElement.scrollHeight - innerHeight;
     const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    ruler?.style.setProperty('--p', p.toFixed(4));
-    if (pct) pct.textContent = `${Math.round(p * 100)}%`;
+    bar?.style.setProperty('--p', p.toFixed(4));
 
     /* the section whose top has passed a line a third of the way down */
     const line = innerHeight * 0.33;
@@ -107,7 +105,7 @@ const toggleTheme = (() => {
   };
 
   const boot = () => {
-    import('./terrain.js?v=51adff38')
+    import('./terrain.js?v=b555c79c')
       .then(({ initTerrain }) => initTerrain(canvas, { reducedMotion, onRead }))
       .catch(() => { /* the hero is the type on the sheet without it */ });
   };
@@ -123,8 +121,13 @@ const toggleTheme = (() => {
   if (!el || reducedMotion) return;
   const caret = el.querySelector('.caret');
   const words = el.firstChild.textContent.trim().split(/\s+/);
-  el.setAttribute('aria-label', words.join(' '));
   el.textContent = '';
+  /* the sentence stays whole for a screen reader; the moving words
+     are decoration */
+  const said = document.createElement('span');
+  said.className = 'u-sr';
+  said.textContent = words.join(' ');
+  el.appendChild(said);
   words.forEach((w, n) => {
     const s = document.createElement('span');
     s.className = 'tok';
@@ -135,6 +138,9 @@ const toggleTheme = (() => {
   });
   if (caret) el.appendChild(caret);
 })();
+
+/* ── live local time and the copy button (clock.js) ──────── */
+import('./clock.js?v=b555c79c').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
 
 /* ── entrances ─────────────────────────────────────────── */
 (function initReveal() {
