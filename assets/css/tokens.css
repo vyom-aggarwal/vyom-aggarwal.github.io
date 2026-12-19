@@ -1,109 +1,145 @@
 /* ═══════════════════════════════════════════════════════════
-   TOKENS — v3 "blueprint"
+   TOKENS — v4 "paper & charcoal"
 
-   Two themes, one system. Dark is the default and the identity;
-   light is the same drawing printed on paper. The theme lives on
-   <html data-theme>, set before first paint by the inline script
-   in <head> so there is never a flash of the wrong one.
+   Two themes, one system. Dark is the default: warm charcoal
+   with cream ink. Light is the same page on warm paper. The theme
+   lives on <html data-theme>, set before first paint by the inline
+   script in <head>, so there is never a flash of the wrong one.
+   The contact band is deep navy in both themes (.band), and the
+   simulation screens stay dark in both (.instrument).
 
-   Every colour, size and duration downstream reads from here.
+   Every colour, size, radius and duration downstream reads from
+   here. Nothing else hardcodes a value.
 
-   Contrast measured, not estimated (WCAG 2.1, computed):
+   Contrast measured, not estimated (WCAG 2.1 relative luminance):
 
      dark                bg     surface  raised
-       ink              16.84   15.92    15.07
-       ink-2             8.27    7.83     7.40
-       ink-3             5.70    5.39     5.10
-       accent            5.44    5.14     4.87
-       burn              7.65    7.24     6.85
+       ink              15.39   14.33    13.14
+       ink-2             9.11    8.47     7.77
+       ink-3             5.52    5.14     4.71
+       accent            6.76    6.29     5.77
+       burn              7.70    7.17     6.57
+       btn-ink on btn   15.39            accent-ink on accent 6.76
 
      light               bg     surface  raised
-       ink              16.90   18.44    15.56
-       ink-2             8.46    9.23     7.79
-       ink-3             4.91    5.36     4.53
-       accent            5.16    5.64     4.76
-       burn              4.54    4.95     4.18   <- decorative on raised only
+       ink              13.30   14.11    12.05
+       ink-2             7.40    7.85     6.70
+       ink-3             5.39    5.72     4.89
+       accent            5.85    6.21     5.30
+       burn              5.18    5.49     4.69
+       btn-ink on btn   13.30            accent-ink on accent 6.58
 
-   The instrument surfaces (the simulation stages and the figure
-   panels) stay dark in both themes. They are screens, not paper,
-   and the WebGL models and their posters were lit for a dark
-   ground. They carry their own scoped tokens; see .instrument.
+     navy band (both)    navy   navy-2
+       ink              14.89   13.40
+       ink-2             8.81    7.93
+       ink-3             5.34    4.80
+       accent            6.54    5.89
+
+   --ok (the green "available" dot) and --ghost are decorative:
+   they never carry text.
    ═══════════════════════════════════════════════════════════ */
 
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg:        #0A0A0B;
-  --surface:   #121214;
-  --raised:    #18181B;
+  --bg:        #181714;
+  --surface:   #1F1E1A;   /* panels */
+  --raised:    #272521;   /* cards inside panels, inputs */
 
-  --ink:       #EDEDE7;   /* headings and display type */
-  --ink-2:     #A8A8A1;   /* body copy */
-  --ink-3:     #8A8A84;   /* meta, labels, column heads */
-  --ghost:     rgb(237 237 231 / 0.10);   /* outline numerals, decorative only */
+  --ink:       #F3EDE3;   /* headings and display type */
+  --ink-2:     #BFB8AC;   /* body copy */
+  --ink-3:     #958E82;   /* meta, labels */
+  --ghost:     rgb(243 237 227 / 0.16);   /* unfilled display ink, decorative */
 
-  --accent:      #5B7CFF;
-  --accent-ink:  #0A0A0B;   /* text on a filled accent */
-  --accent-soft: rgb(91 124 255 / 0.12);
-  --accent-line: rgb(91 124 255 / 0.5);
-  --burn:        #FF7A45;   /* the one warm hue: burns, faults, live states */
+  --accent:      #8099FF;
+  --accent-ink:  #181714;
+  --accent-soft: rgb(128 153 255 / 0.13);
+  --accent-line: rgb(128 153 255 / 0.45);
+  --burn:        #FF8A57;   /* the one warm hue: faults, burns, live dots */
+  --ok:          #5FD08A;   /* the "available" dot, and nothing else */
 
-  --hair:   rgb(237 237 231 / 0.08);
-  --hair-2: rgb(237 237 231 / 0.15);
-  --grid:   rgb(237 237 231 / 0.035);
-  --zebra:  rgb(237 237 231 / 0.025);
+  --hair:   rgb(243 237 227 / 0.08);
+  --hair-2: rgb(243 237 227 / 0.15);
+  --grid:   rgb(243 237 227 / 0.035);
 
-  --btn-bg:  #EDEDE7;      /* the primary button is paper on ink */
-  --btn-ink: #0A0A0B;
+  --btn-bg:  #F3EDE3;
+  --btn-ink: #181714;
 
-  --terrain-ink: #EDEDE7;
-  --terrain-acc: #5B7CFF;
-  --terrain-strength: 1;
+  --terrain-ink: #F3EDE3;
+  --terrain-acc: #8099FF;
+  --terrain-strength: 0.6;
 
-  --nav-bg: rgb(10 10 11 / 0.72);
-  --scrim:  rgb(0 0 0 / 0.72);
-  --shadow: 0 40px 120px -40px rgb(0 0 0 / 0.9);
+  --nav-bg: rgb(31 30 26 / 0.62);
+  --scrim:  rgb(10 9 8 / 0.7);
+  --shadow: 0 40px 120px -40px rgb(0 0 0 / 0.85);
+  --lift:   0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.7);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg:        #F1F0EB;
-  --surface:   #FAFAF7;
-  --raised:    #E8E7E1;
+  --bg:        #F6F1EA;
+  --surface:   #FBF8F3;
+  --raised:    #EDE6DA;
 
-  --ink:       #0E0E10;
-  --ink-2:     #45453F;
-  --ink-3:     #686862;
-  --ghost:     rgb(14 14 16 / 0.12);
+  --ink:       #22282A;
+  --ink-2:     #4A4F50;
+  --ink-3:     #62635E;
+  --ghost:     rgb(34 40 42 / 0.16);
 
-  --accent:      #2A52F0;
+  --accent:      #2D4ED8;
   --accent-ink:  #FFFFFF;
-  --accent-soft: rgb(42 82 240 / 0.08);
-  --accent-line: rgb(42 82 240 / 0.45);
-  --burn:        #C2410C;
+  --accent-soft: rgb(45 78 216 / 0.08);
+  --accent-line: rgb(45 78 216 / 0.4);
+  --burn:        #B23F0F;
+  --ok:          #2E9E5B;
 
-  --hair:   rgb(14 14 16 / 0.10);
-  --hair-2: rgb(14 14 16 / 0.18);
-  --grid:   rgb(14 14 16 / 0.045);
-  --zebra:  rgb(14 14 16 / 0.025);
+  --hair:   rgb(34 40 42 / 0.10);
+  --hair-2: rgb(34 40 42 / 0.18);
+  --grid:   rgb(34 40 42 / 0.045);
 
-  --btn-bg:  #0E0E10;
-  --btn-ink: #F1F0EB;
+  --btn-bg:  #22282A;
+  --btn-ink: #F6F1EA;
 
-  --terrain-ink: #0E0E10;
-  --terrain-acc: #2A52F0;
-  --terrain-strength: 1.15;
+  --terrain-ink: #22282A;
+  --terrain-acc: #2D4ED8;
+  --terrain-strength: 0.75;
 
-  --nav-bg: rgb(241 240 235 / 0.78);
-  --scrim:  rgb(14 14 16 / 0.45);
-  --shadow: 0 40px 120px -40px rgb(14 14 16 / 0.35);
+  --nav-bg: rgb(251 248 243 / 0.7);
+  --scrim:  rgb(34 40 42 / 0.4);
+  --shadow: 0 40px 120px -40px rgb(34 40 42 / 0.35);
+  --lift:   0 1px 0 rgb(255 255 255 / 0.6) inset, 0 18px 40px -26px rgb(34 40 42 / 0.28);
+}
+
+/* ── the contact band: deep navy in both themes ──────────── */
+.band {
+  --bg:        #111A2E;
+  --surface:   #172238;
+  --raised:    #1D2A44;
+  --ink:       #F3EDE3;
+  --ink-2:     #BFB8AC;
+  --ink-3:     #958E82;
+  --ghost:     rgb(243 237 227 / 0.16);
+  --accent:      #8099FF;
+  --accent-ink:  #111A2E;
+  --accent-soft: rgb(128 153 255 / 0.14);
+  --accent-line: rgb(128 153 255 / 0.45);
+  --ok:          #5FD08A;
+  --hair:   rgb(243 237 227 / 0.09);
+  --hair-2: rgb(243 237 227 / 0.16);
+  --btn-bg:  #F3EDE3;
+  --btn-ink: #111A2E;
+  --lift:   0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+  color: var(--ink-2);
+  background-color: var(--bg);
 }
 
 /* ── instrument surfaces ─────────────────────────────────────
    Always dark. --signal, --limb, --ink, --ink-2, --ink-3 and --hair-2
-   are read by flyby.js from its canvas, so they are scoped here. */
+   are read by flyby.js from its canvas, so they are scoped here.
+   Orange means burn or fault, blue means coast or healthy. */
 .instrument {
   --inst-bg:  #08090B;
   --signal:   #5B7CFF;   /* coast, healthy, working state */
@@ -114,6 +150,7 @@
   --hair:     rgb(255 255 255 / 0.08);
   --hair-2:   rgb(255 255 255 / 0.14);
   --grid:     rgb(255 255 255 / 0.04);
+  --hud-bg:   rgb(8 9 11 / 0.8);
   color: var(--ink-2);
   background-color: var(--inst-bg);
 }
@@ -121,52 +158,55 @@
 
 :root {
   /* ── type ─────────────────────────────────────────────── */
-  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans:  'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:  'Geist Mono', 'Geist Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
 
   --fs-micro: 0.72rem;     /* 11.5px mono labels */
   --fs-mono:  0.78rem;
   --fs-sm:    clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
   --fs-body:  clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --fs-lede:  clamp(1.25rem, 1.13rem + 0.6vw, 1.625rem);
-  --fs-h3:    clamp(1.6rem, 1.3rem + 1.4vw, 2.5rem);
-  --fs-h2:    clamp(2.2rem, 1.5rem + 3.2vw, 4.5rem);
-  --fs-sub:   clamp(1.6rem, 0.95rem + 2.5vw, 3.6rem);
-  --fs-hero:  clamp(3.4rem, 1rem + 9.6vw, 12.5rem);
-  --fs-stat:  clamp(3rem, 1.6rem + 6vw, 8rem);
+  --fs-lede:  clamp(1.2rem, 1.08rem + 0.55vw, 1.55rem);
+  --fs-h3:    clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+  --fs-h2:    clamp(2.75rem, 1.6rem + 4.2vw, 6rem);
+  --fs-hero:  clamp(3.4rem, 0.9rem + 9.4vw, 11.5rem);
+  --fs-stat:  clamp(3rem, 1.8rem + 4.6vw, 7rem);
+  --fs-mani:  clamp(2.4rem, 1rem + 6.4vw, 8rem);
 
   --lh-tight: 1.02;
   --lh-snug:  1.15;
   --lh-body:  1.6;
-  --track-display: -0.055em;
-  --track-tight:   -0.045em;
+  --track-display: -0.055em;   /* Geist at display sizes */
+  --track-serif:   -0.02em;    /* Instrument Serif needs far less */
+  --track-tight:   -0.035em;
   --track-mono:     0.02em;
-  --track-wide:     0.02em;
+  --track-label:    0.08em;    /* uppercase mono labels */
   --measure: 64ch;
 
   /* ── space ────────────────────────────────────────────── */
   --s-1: 4px;  --s-2: 8px;  --s-3: 16px; --s-4: 24px;
   --s-5: 32px; --s-6: 48px; --s-7: 64px; --s-8: 96px; --s-9: 144px;
 
-  /* ── layout ───────────────────────────────────────────── */
-  --max: 1440px;
-  --gutter: clamp(16px, 2.2vw, 32px);
-  --col-gap: clamp(12px, 1.4vw, 24px);
-  --nav-h: 72px;
-  --section-y: clamp(88px, 11vw, 180px);
+  /* ── layout: a strict 12-column grid ──────────────────── */
+  --max: 1360px;
+  --gutter: clamp(18px, 3vw, 40px);
+  --col-gap: clamp(12px, 1.6vw, 24px);
+  --nav-h: 76px;           /* the floating bar plus its offset */
+  --section-y: clamp(96px, 12vw, 200px);
 
-  /* ── radii ────────────────────────────────────────────── */
-  --r-sm: 0px;      /* drawing-sheet corners: square */
-  --r: 0px;
-  --r-lg: 4px;
+  /* ── shape ────────────────────────────────────────────── */
+  --r-sm: 10px;
+  --r: 16px;
+  --r-lg: 24px;
   --r-pill: 999px;
 
   /* ── motion ───────────────────────────────────────────── */
   --ease: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
-  --dur-fast: 0.2s;
-  --dur: 0.4s;
-  --dur-slow: 0.8s;
+  --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --dur-fast: 0.18s;
+  --dur: 0.36s;
+  --dur-slow: 0.7s;
 }
 
 @media (prefers-reduced-motion: reduce) {
