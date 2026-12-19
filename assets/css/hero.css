@@ -107,38 +107,6 @@ html:not(.js) .hero__read { display: none; }
   .hero__cta .btn { flex: 1 1 auto; }
 }
 
-/* ── the compile intro ──────────────────────────────────────
-   Once per session: blueprint boxes are drawn around the hero's
-   parts, labelled with their size, then lifted away. Built by
-   hero.js; it is an overlay, so nothing under it moves or fades. */
-.compile { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.compile__box {
-  position: absolute;
-  border: 1px solid var(--accent-line);
-  background: var(--accent-soft);
-  animation: compile-box 1.9s var(--ease) both;
-}
-.compile__box::before {
-  content: attr(data-label);
-  position: absolute; left: -1px; bottom: 100%;
-  padding: 2px 6px; background: var(--accent); color: var(--accent-ink);
-  font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.04em; white-space: nowrap;
-}
-.compile__rule { position: absolute; background: var(--accent-line); animation: compile-rule 1.9s var(--ease) both; }
-.compile__rule--h { left: 0; right: 0; height: 1px; transform-origin: left; }
-.compile__rule--v { top: 0; bottom: 0; width: 1px; transform-origin: top; }
-@keyframes compile-box {
-  0% { clip-path: inset(0 100% 100% 0); opacity: 1; }
-  35% { clip-path: inset(0 0 0 0); opacity: 1; }
-  70% { opacity: 1; }
-  100% { clip-path: inset(0 0 0 0); opacity: 0; }
-}
-@keyframes compile-rule {
-  0% { transform: scale(0); opacity: 1; }
-  40% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(1); opacity: 0; }
-}
-
 /* ── the ticker ─────────────────────────────────────────── */
 .ticker {
   overflow: hidden; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair);

@@ -25,8 +25,8 @@
    loops: each change of state renders a single settled frame.
    ═══════════════════════════════════════════════════════════ */
 
-import * as THREE from './three.module.min.js?v=0b04ffae';
-import { simulate, fromTargets } from './oberth.js?v=0b04ffae';
+import * as THREE from './three.module.min.js?v=51adff38';
+import { simulate, fromTargets } from './oberth.js?v=51adff38';
 
 const COL = {
   bg: 0x08090b,

@@ -2,14 +2,11 @@
    hero.js — the page chrome and the hero.
 
    The theme toggle, the bar (menu, current section, the ruler),
-   the potential field and its readout, the compile intro, the
-   entrances, the manifesto fill, the magnetic buttons, the ⌘K
-   menu, the footer wordmark, and the cursor. All of it
-   is enhancement: with this file removed the page renders, reads
-   and navigates.
+   the potential field and its readout, the entrances, the
+   manifesto fill, the magnetic buttons, the ⌘K menu and the
+   footer wordmark. All of it is enhancement: with this file
+   removed the page renders, reads and navigates.
    ═══════════════════════════════════════════════════════════ */
-
-import { initCursor } from './cursor.js?v=0b04ffae';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -110,7 +107,7 @@ const toggleTheme = (() => {
   };
 
   const boot = () => {
-    import('./terrain.js?v=0b04ffae')
+    import('./terrain.js?v=51adff38')
       .then(({ initTerrain }) => initTerrain(canvas, { reducedMotion, onRead }))
       .catch(() => { /* the hero is the type on the sheet without it */ });
   };
@@ -137,46 +134,6 @@ const toggleTheme = (() => {
     el.appendChild(s);
   });
   if (caret) el.appendChild(caret);
-})();
-
-/* ── the compile intro ─────────────────────────────────────
-   Once per session, the hero is shown as its own wireframe for a
-   moment: every part boxed and labelled with its tag and size,
-   then the boxes lift away. Pure overlay, so it costs the real
-   content nothing. */
-(function initCompile() {
-  const hero = document.querySelector('[data-compile]');
-  if (!hero || reducedMotion) return;
-  try { if (sessionStorage.getItem('compiled')) return; sessionStorage.setItem('compiled', '1'); } catch (e) { return; }
-
-  const run = () => {
-    const base = hero.getBoundingClientRect();
-    const layer = document.createElement('div');
-    layer.className = 'compile';
-    layer.setAttribute('aria-hidden', 'true');
-    hero.querySelectorAll('[data-c]').forEach((el, i) => {
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const box = document.createElement('i');
-      box.className = 'compile__box';
-      box.dataset.label = `${el.dataset.c} · ${Math.round(r.width)}×${Math.round(r.height)}`;
-      Object.assign(box.style, {
-        left: `${r.left - base.left}px`, top: `${r.top - base.top}px`,
-        width: `${r.width}px`, height: `${r.height}px`,
-        animationDelay: `${i * 90}ms`,
-      });
-      layer.appendChild(box);
-      const rule = document.createElement('i');
-      rule.className = 'compile__rule compile__rule--h';
-      rule.style.top = `${r.top - base.top}px`;
-      rule.style.animationDelay = `${i * 90}ms`;
-      layer.appendChild(rule);
-    });
-    hero.appendChild(layer);
-    setTimeout(() => layer.remove(), 2600);
-  };
-  if (document.fonts?.status === 'loaded') run();
-  else (document.fonts?.ready || Promise.resolve()).then(run);
 })();
 
 /* ── entrances ─────────────────────────────────────────── */
@@ -354,6 +311,3 @@ const toggleTheme = (() => {
   document.fonts?.ready.then(fit);
   fit();
 })();
-
-/* ── the cursor ──────────────────────────────────────────── */
-initCursor();
