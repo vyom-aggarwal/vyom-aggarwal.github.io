@@ -1,9 +1,11 @@
 /* ═══════════════════════════════════════════════════════════
    sections.js — behaviour below the hero.
 
-   Two things: the scroll-driven research stage, and anchor
-   scrolling. Everything is progressive enhancement; with this file
-   removed the page still reads.
+   The scroll-driven research slides, anchor scrolling, and the lazy
+   start of the small components (card stacks, flip cards, number
+   roll-ups), each loaded only when its section comes near.
+   Everything is progressive enhancement; with this file removed the
+   page still reads.
    ═══════════════════════════════════════════════════════════ */
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,34 +24,55 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
   });
 }
 
+/* ── components, started when they come near ───────────── */
+function lazy(selector, load) {
+  const els = Array.from(document.querySelectorAll(selector));
+  if (!els.length) return;
+  if (!('IntersectionObserver' in window)) { load().then((init) => els.forEach(init)).catch(() => {}); return; }
+  const io = new IntersectionObserver((entries) => {
+    const near = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+    if (!near.length) return;
+    near.forEach((el) => io.unobserve(el));
+    load().then((init) => near.forEach(init)).catch(() => { /* the plain list stands */ });
+  }, { rootMargin: '300px 0px' });
+  els.forEach((el) => io.observe(el));
+}
+lazy('[data-stack]', () => import('./stack.js?v=273ddabd').then((m) => m.initStack));
+lazy('[data-flip]', () => import('./flip.js?v=273ddabd').then((m) => m.initFlip));
+lazy('[data-roll]', () => import('./roll.js?v=273ddabd').then((m) => m.initRoll));
+
 /* ── the research slides ──────────────────────────────────
    Each slide pins (CSS) for three screens of scroll. This reads how
-   far through it the reader is, sets the step, 1 to 3, fills the
-   tabs, and hands the step to that slide's live 3D demo (demos.js,
-   loaded when the research section comes near).
+   far through it the reader is, sets the step, 1 to 3, moves the step
+   control, and hands the step to that slide's live 3D demo (demos.js,
+   loaded when the research section comes near). The step pills are
+   buttons: pressing one scrolls to that part of the slide.
 
-   Where the slide does not pin (narrow screens) no step is set, every
-   caption shows, and the demo plays its three states on its own
-   while it is on screen. Under reduced motion the demo shows its
-   last state, still. */
+   A slide pins only on a wide screen without reduced motion, and only
+   while its content fits the viewport under the bar; a short window
+   gets a compact layout first (CSS, max-height: 760px), and a slide
+   that still does not fit is unpinned (.is-unpinned) rather than
+   drawn over its neighbour. An unpinned slide shows every caption,
+   and its demo plays its three states on its own while on screen;
+   under reduced motion the demo shows its last state, still. */
 (function initSlides() {
   const slides = Array.from(document.querySelectorAll('[data-slide]'));
   if (!slides.length) return;
-  const pins = matchMedia('(min-width: 1001px) and (prefers-reduced-motion: no-preference)');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wide = matchMedia('(min-width: 1001px) and (prefers-reduced-motion: no-preference)');
+  const NAV = 76;   /* --nav-h */
 
   /* ── the demos, stood up once, when the section is close ── */
   const demos = new Map();
   let loading = null;
-  const load = () => loading || (loading = import('./demos.js?v=b555c79c').then((mod) => {
+  const load = () => loading || (loading = import('./demos.js?v=273ddabd').then((mod) => {
     for (const s of slides) {
       const canvas = s.querySelector('[data-demo]');
       if (!canvas) continue;
       const hud = s.querySelector('.demo__panel');
       try {
         const demo = canvas.dataset.demo === 'flyby'
-          ? mod.initFlyby(canvas, { reducedMotion: reduced, hud })
-          : mod.initQuadruped(canvas, { reducedMotion: reduced });
+          ? mod.initFlyby(canvas, { reducedMotion, hud })
+          : mod.initQuadruped(canvas, { reducedMotion });
         demos.set(s, demo);
       } catch (e) { /* no WebGL: the slide reads without its demo */ }
     }
@@ -87,47 +110,84 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
 
   const setDemo = (s, step) => demos.get(s)?.setStep(step);
 
+  /* ── does each slide fit? ──────────────────────────────── */
+  const fits = () => {
+    for (const s of slides) {
+      const grid = s.querySelector('.slide__grid');
+      const room = innerHeight - NAV - 8;
+      s.classList.toggle('is-unpinned', !!grid && grid.getBoundingClientRect().height > room);
+    }
+  };
+  const pinned = (s) => wide.matches && !s.classList.contains('is-unpinned');
+
+  const marks = (s, step) => {
+    const tabs = s.querySelector('.tabs');
+    tabs?.style.setProperty('--step', step);
+    s.querySelectorAll('.tabs__tab').forEach((t, i) => t.setAttribute('aria-pressed', String(i === step - 1)));
+  };
+
   /* ── pinned: scroll position decides ───────────────────── */
-  const clear = () => slides.forEach((s) => {
-    s.removeAttribute('data-step');
-    s.querySelectorAll('.tabs__tab').forEach((t) => { t.classList.remove('is-on'); t.style.removeProperty('--p'); });
-  });
+  const progress = (s) => {
+    const r = s.getBoundingClientRect();
+    const run = r.height - (innerHeight - NAV);
+    return { p: run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 1, run, top: r.top };
+  };
 
   let ticking = false;
   function update() {
     ticking = false;
-    if (!pins.matches) { clear(); return; }
     for (const s of slides) {
-      const r = s.getBoundingClientRect();
-      const run = r.height - (innerHeight - 72);
-      const p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 1;
+      if (!pinned(s)) {
+        if (s.hasAttribute('data-step')) s.removeAttribute('data-step');
+        continue;
+      }
+      const { p } = progress(s);
       const step = Math.min(3, Math.floor(p * 3) + 1);
       if (s.dataset.step !== String(step)) s.dataset.step = String(step);
       setDemo(s, step);
-      s.querySelectorAll('.tabs__tab').forEach((t, i) => {
-        const local = Math.min(1, Math.max(0, p * 3 - i));
-        t.style.setProperty('--p', local.toFixed(3));
-        t.classList.toggle('is-on', i === step - 1);
-      });
+      marks(s, step);
     }
   }
   const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', ask);
-  pins.addEventListener('change', update);
+  addEventListener('resize', () => { fits(); ask(); });
+  wide.addEventListener('change', () => { fits(); update(); });
+  document.fonts?.ready.then(() => { fits(); update(); });
+
+  /* ── the step pills ──────────────────────────────────────
+     Pinned: scroll to the middle of that step's stretch of the slide.
+     Unpinned: show that state in the demo and hold it there. */
+  const held = new Map();
+  for (const s of slides) {
+    s.querySelectorAll('.tabs__tab').forEach((t, i) => {
+      t.addEventListener('click', () => {
+        const step = i + 1;
+        if (pinned(s)) {
+          const { run, top } = progress(s);
+          window.scrollTo({ top: scrollY + top + run * ((step - 0.5) / 3), behavior: reducedMotion ? 'auto' : 'smooth' });
+        } else {
+          held.set(s, step);
+          marks(s, step);
+          setDemo(s, step);
+        }
+      });
+    });
+  }
 
   /* ── not pinned: the demo plays itself ─────────────────── */
   const auto = new Map();
   setInterval(() => {
-    if (pins.matches) return;
     for (const s of slides) {
-      if (!isOn(s)) continue;
-      if (reduced) { setDemo(s, 3); continue; }
+      if (pinned(s) || !isOn(s)) continue;
+      if (held.has(s)) continue;
+      if (reducedMotion) { setDemo(s, 3); marks(s, 3); continue; }
       const n = ((auto.get(s) || 0) % 3) + 1;
       auto.set(s, n);
       setDemo(s, n);
+      marks(s, n);
     }
   }, 3600);
 
+  fits();
   update();
 })();

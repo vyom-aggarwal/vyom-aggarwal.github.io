@@ -5,8 +5,8 @@
    on them: the step panes are absolutely stacked and the active
    one is in flow, .is-measuring lays a pane out hidden so its
    height can be read, and project B (.proj--flow) scrolls as one
-   page. Only the skin is new: paper (or ink) for the write-up,
-   an instrument screen for the simulation.
+   page. v4 skin: a rounded sheet with serif headings, cards and
+   tables as quiet panels, an instrument screen for the simulation.
    ═══════════════════════════════════════════════════════════ */
 
 .proj {
@@ -47,11 +47,12 @@
   color: var(--accent); margin-bottom: 10px;
 }
 .proj__title {
-  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.375rem); line-height: 1.08;
-  letter-spacing: -0.035em; max-width: 30ch;
+  font-family: var(--font-serif); font-weight: 400;
+  font-size: clamp(1.9rem, 1.3rem + 2vw, 3.2rem); line-height: 1.02;
+  letter-spacing: var(--track-serif); max-width: 24ch;
 }
 .proj__lede { margin-top: 12px; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; max-width: var(--measure); }
-.proj__lede em { color: var(--accent); }
+.proj__lede em { font-family: var(--font-serif); font-style: italic; font-size: 1.1em; color: var(--accent); }
 
 .proj__close {
   position: absolute; top: var(--s-4); right: var(--s-4);
@@ -86,14 +87,14 @@
   position: absolute; left: 16px; bottom: 14px;
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
   padding: 8px 14px; border-radius: var(--r-pill);
-  background: rgb(8 9 11 / 0.84); border: 1px solid var(--hair-2);
+  background: var(--hud-bg); border: 1px solid var(--hair-2);
   font-family: var(--font-mono); font-size: var(--fs-mono);
   letter-spacing: var(--track-mono); color: var(--ink-3);
 }
 .simhud b { color: var(--ink); font-weight: 500; }
-.simhud__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 3px rgb(74 158 224 / 0.18); }
-.simhud[data-tone='bad'] .simhud__dot { background: #FF7A45; box-shadow: 0 0 0 3px rgb(255 122 69 / 0.2); }
-.simhud[data-tone='warn'] .simhud__dot { background: var(--limb); box-shadow: 0 0 0 3px rgb(143 224 245 / 0.18); }
+.simhud__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 22%, transparent); }
+.simhud[data-tone='bad'] .simhud__dot { background: var(--limb); box-shadow: 0 0 0 3px color-mix(in srgb, var(--limb) 22%, transparent); }
+.simhud[data-tone='warn'] .simhud__dot { background: var(--limb); box-shadow: 0 0 0 3px color-mix(in srgb, var(--limb) 18%, transparent); }
 .simhud__v { font-variant-numeric: tabular-nums; }
 .simhud--top { top: 14px; bottom: auto; }
 
@@ -102,7 +103,7 @@
   display: flex; flex-wrap: wrap; gap: 4px 16px;
   max-width: calc(100% - 32px);
   padding: 6px 12px; border-radius: var(--r-pill);
-  background: rgb(8 9 11 / 0.84); border: 1px solid var(--hair-2);
+  background: var(--hud-bg); border: 1px solid var(--hair-2);
   font-family: var(--font-mono); font-size: var(--fs-micro);
   letter-spacing: var(--track-mono); color: var(--ink-3);
 }
@@ -184,8 +185,12 @@
   text-transform: uppercase; letter-spacing: var(--track-wide);
   color: var(--accent); margin-bottom: 10px;
 }
-.beat__title { font-size: var(--fs-h3); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 12px; max-width: 30ch; }
-.beat__title em { color: var(--accent); }
+.beat__title {
+  font-family: var(--font-serif); font-weight: 400;
+  font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.6rem); line-height: 1.05;
+  letter-spacing: var(--track-serif); margin-bottom: 14px; max-width: 26ch;
+}
+.beat__title em { font-style: italic; color: var(--accent); }
 .beat__body { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.7; max-width: var(--measure); }
 .beat__body b { color: var(--ink); font-weight: 500; }
 .beat__body + .beat__body { margin-top: 12px; }
@@ -204,7 +209,6 @@
 .step__pair { display: grid; gap: var(--s-3); margin-top: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .step__pair .card { margin-top: 0; }
 
-.proj .card { background: var(--bg); }
 
 .proj__body .beat__body,
 .proj__body .beat__note { margin-top: var(--s-3); }
@@ -212,14 +216,14 @@
 .proj__body .tablewrap, .proj__body .card, .proj__body .repo { margin-top: var(--s-4); }
 
 /* ═══ tables, checklists, repository links ═════════════ */
-.tablewrap { overflow-x: auto; border: 1px solid var(--hair); border-radius: var(--r); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--hair); border-radius: var(--r); background: var(--raised); }
 .rtable {
   width: 100%; border-collapse: collapse;
   font-family: var(--font-mono); font-size: var(--fs-mono); letter-spacing: var(--track-mono);
-  background: var(--bg);
+  font-variant-numeric: tabular-nums;
 }
-.rtable caption { text-align: left; padding: 14px 16px 10px; color: var(--ink-3); font-size: var(--fs-micro); line-height: 1.6; background: var(--bg); }
-.rtable th, .rtable td { padding: 11px 16px; text-align: right; white-space: nowrap; }
+.rtable caption { text-align: left; padding: 16px 18px 12px; color: var(--ink-3); font-size: var(--fs-micro); line-height: 1.6; border-bottom: 1px solid var(--hair); }
+.rtable th, .rtable td { padding: 12px 18px; text-align: right; white-space: nowrap; }
 .rtable th:first-child, .rtable td:first-child { text-align: left; }
 .rtable thead th {
   /* not uppercased: the heads carry Δv, and an uppercase v is a different symbol */
@@ -228,10 +232,10 @@
   border-bottom: 1px solid var(--hair-2);
 }
 .rtable tbody td { color: var(--ink-2); border-bottom: 1px solid var(--hair); }
-.rtable tbody tr:nth-child(even) td { background: var(--zebra); }
+.rtable tbody tr:hover td { background: var(--accent-soft); }
 .rtable tbody tr:last-child td { border-bottom: 0; }
 .rtable td b { color: var(--ink); font-weight: 500; }
-.rtable tr[data-power] td:first-child { box-shadow: inset 3px 0 0 var(--accent); color: var(--ink); }
+.rtable tr[data-power] td:first-child { box-shadow: inset 2px 0 0 var(--accent); color: var(--ink); }
 .proj .rtable--engines td:first-child { white-space: normal; min-width: 22ch; line-height: 1.5; }
 
 .checklist { font-family: var(--font-mono); font-size: var(--fs-mono); letter-spacing: var(--track-mono); }
@@ -243,11 +247,11 @@
 
 .repo {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px var(--s-4);
-  padding: 18px 20px; border-radius: var(--r);
-  background: var(--bg); border: 1px solid var(--hair-2);
-  transition: border-color var(--dur-fast) var(--ease);
+  padding: 18px 22px; border-radius: var(--r);
+  background: var(--raised); border: 1px solid var(--hair-2);
+  transition: border-color var(--dur-fast) var(--ease), translate var(--dur) var(--ease);
 }
-.repo:hover { border-color: var(--accent); }
+.repo:hover { border-color: var(--accent); translate: 0 -2px; }
 .repo__k { font-size: var(--fs-sm); color: var(--ink-3); }
 .repo__v { font-family: var(--font-mono); font-size: var(--fs-mono); color: var(--accent); overflow-wrap: anywhere; }
 .repo__v::after { content: ' ↗'; }
@@ -261,7 +265,7 @@
 }
 
 .inv { display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.inv__item { background: var(--bg); border: 1px solid var(--hair); border-radius: var(--r); padding: var(--s-4); }
+.inv__item { background: var(--raised); border: 1px solid var(--hair); border-radius: var(--r); padding: var(--s-4); }
 .inv__no {
   font-family: var(--font-mono); font-size: var(--fs-micro);
   text-transform: uppercase; letter-spacing: var(--track-wide);
@@ -273,10 +277,11 @@
 .inv__body + .inv__body { margin-top: 10px; }
 
 .proj__sub {
-  margin-top: var(--s-6); margin-bottom: var(--s-3);
-  font-size: var(--fs-h3); letter-spacing: -0.03em;
+  margin-top: var(--s-7); margin-bottom: var(--s-3);
+  font-family: var(--font-serif); font-weight: 400;
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.8rem); line-height: 1.02; letter-spacing: var(--track-serif);
 }
-.proj__sub em { color: var(--accent); }
+.proj__sub em { font-style: italic; color: var(--accent); }
 
 .unverified { border-top: 1px solid var(--hair); }
 .unverified li {
@@ -284,6 +289,7 @@
   color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.7; max-width: var(--measure);
 }
 .unverified b { color: var(--ink); font-weight: 500; display: block; margin-bottom: 4px; }
+.unverified li::marker { content: none; }
 
 /* ═══ narrow ═══════════════════════════════════════════ */
 @media (max-width: 860px) {

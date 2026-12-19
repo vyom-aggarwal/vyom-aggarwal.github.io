@@ -105,7 +105,7 @@ const toggleTheme = (() => {
   };
 
   const boot = () => {
-    import('./terrain.js?v=b555c79c')
+    import('./terrain.js?v=273ddabd')
       .then(({ initTerrain }) => initTerrain(canvas, { reducedMotion, onRead }))
       .catch(() => { /* the hero is the type on the sheet without it */ });
   };
@@ -140,7 +140,7 @@ const toggleTheme = (() => {
 })();
 
 /* ── live local time and the copy button (clock.js) ──────── */
-import('./clock.js?v=b555c79c').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
+import('./clock.js?v=273ddabd').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
 
 /* ── entrances ─────────────────────────────────────────── */
 (function initReveal() {
