@@ -42,7 +42,6 @@
   --ink:       #0B0D10;
   --ink-2:     #333C46;
   --ink-3:     #54606C;
-  --ghost:     #D3DBE3;   /* unfilled display ink, decorative */
 
   --accent:      #1546CC;
   --accent-ink:  #FFFFFF;
@@ -71,7 +70,6 @@
   --ink:       #F1F5F9;
   --ink-2:     #B9C4D0;
   --ink-3:     #8E9AA9;
-  --ghost:     #232C3C;
 
   --accent:      #8FC1F2;
   --accent-ink:  #0A0E16;
@@ -109,7 +107,6 @@
   --ink:       #F1F5F9;
   --ink-2:     #B4BEC9;
   --ink-3:     #8C97A4;
-  --ghost:     #1F262F;
   --accent:      #7DB7F5;
   --accent-ink:  #07090C;
   --accent-soft: rgb(125 183 245 / 0.14);

@@ -32,9 +32,9 @@ index.html          The whole page. Every word of both project write-ups is in
 
 assets/css/         tokens · base · hero · sections · projects · footer
 assets/js/          hero      page chrome: theme, bar and progress, menu, ⌘K,
-                              manifesto fill, painted strips, footer wordmark
+                              painted strips, footer wordmark
                     vehicle   the rocket on the first screen (raw WebGL)
-                    sections  the pinned research slides, the awards drum
+                    sections  the research scenes and their controls, the awards drum
                     clock     live Pacific time and the email COPY button
                     demos     the two research demos in 3D: the quadruped, the flyby
                     projects · flyby   the write-up dialogs and the 2D flyby explorer
@@ -92,7 +92,7 @@ carries one.
 
 ## What the page is
 
-Sections behind one set of anchors: `#overview`, `#profile`, `#research` (also
+Sections behind one set of anchors: `#overview`, `#research` (also
 `#projects`), `#work`, `#education`, `#awards`, `#contact`.
 
 The look is a launch vehicle's livery: the black and white blocks, called a
@@ -120,16 +120,16 @@ background. Without graphics hardware it is redrawn only on scroll; without
 WebGL or scripting a flat CSS version stands in; under reduced motion it is
 still.
 
-The research section pins each project for three screens of scroll with its
-scene filling the window behind the words (`initQuadruped` and `initFlyby` in
-`demos.js`). Both are chronophotographs: exposures at equal steps of time left
-standing in one frame. The quadruped is a schematic of the mechanism (nominal,
-fault at step 200, correction), labelled as such; the flyby is the vendored
-simulator's own output for Π = 1, 10 and 100, each blade one equal step of time
-and as tall as the craft is fast. Slides pin only at 1001px wide and up, and
-only without reduced motion. A window 800px tall or shorter gets a compact
-slide, and `sections.js` unpins any slide that still does not fit
-(`.is-unpinned`).
+Each research project is an ordinary section about a screen tall, with its scene
+filling the space behind the words on a wide screen and standing under them on a
+narrow one (`initQuadruped` and `initFlyby` in `demos.js`). Nothing pins: the
+scenes run on their own while they are on screen. Both are chronophotographs:
+exposures at equal steps of time left standing in one frame. The quadruped is a
+schematic of the mechanism (nominal, fault at step 200, correction), labelled as
+such, and its trial plays from the start each time it comes into view. The flyby
+is the vendored simulator's own output, flown again for whatever burn length Π
+its slider asks for (0.01 to 1000, the write-up's scale), each blade one equal
+step of time and as tall as the craft is fast.
 
 Work is a list of organisations, Education two
 edge-to-edge blocks, and Awards a six-sided drum turned by the scroll (a plain

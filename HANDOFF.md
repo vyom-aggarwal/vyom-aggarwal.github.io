@@ -12,8 +12,9 @@ Status and quirks live here and are expected to rot. The code wins.
 ## 1. Orientation
 
 Vyom Aggarwal's portfolio: a 15-year-old sophomore at River Islands High School,
-dual-enrolled at San Joaquin Delta College, doing student research at MIT CSAIL
-and the AIEA Lab at UC Santa Cruz.
+dual-enrolled at San Joaquin Delta College, doing student research in the AIEA
+and Hybrid Systems labs at UC Santa Cruz, and at MIT CSAIL until December 2026.
+The Work and Awards lists follow the owner's resume (22 December 2026).
 
 The audience is research mentors, lab PIs, internship reviewers and admissions
 readers, and they are skeptical by default. **The site's credibility comes from
@@ -26,8 +27,7 @@ most persuasive thing on the page.
 The positioning is aerospace-directed: control that has to hold after something
 breaks. Earlier versions kept the word "aerospace" out of the copy entirely. Since
 v4 it is said, as a direction and nothing more: the hero lede ends "Aiming at
-aerospace.", and the about text names aerospace as the field being aimed at and
-the internship being sought. That is the limit. The copy still claims no
+aerospace." That is the limit. The copy still claims no
 aerospace role, course or affiliation, because none exists; the work it points
 to is fault tolerance, control, dynamics and simulation. Keep any new mention of
 the word on the same side of that line.
@@ -62,7 +62,7 @@ the word on the same side of that line.
 The README describes what each part is. What it does not say:
 
 - **CSS loading.** Only `tokens.css`, `base.css` and `hero.css` sit in the head.
-  `sections.css` and `projects.css` are linked in the body just before About,
+  `sections.css` and `projects.css` are linked in the body just before Research,
   `footer.css` just before the footer. The `<noscript>` overrides in the head are
   prefixed `html:not(.js)` so they still beat the later sheets.
 - **The vehicle** sizes itself to the band between the two blocks of hero text:
@@ -76,31 +76,34 @@ The README describes what each part is. What it does not say:
   fast the vehicle is moving and speeds up the gas (`uTime`), the flicker
   (`uChurn`) and the roughness (`uRush`), and stretches or bunches the plume
   with the direction (`uPush`). Judge it from frames taken mid-scroll, not at rest.
-- **The trial's timeline is continuous.** `trialAt()` in `sections.js` maps the
-  scroll to the trial's progress, so the bar glides instead of leaping between
-  three states; the captions still switch at thirds, and the curve passes the
-  fault (0.40) and the correction (0.52) exactly there. In the write-up the
-  slider's thumb glides to its six stops (`moveTo()` in `projects.js`).
+- **The projects do not pin.** They did until 22 December, for three screens of
+  scroll each, and the owner found it trapped the page. Do not bring it back.
+- **The trial's timeline is continuous.** The scene plays itself; `trialAt()` in
+  `sections.js` maps the run to the trial's progress so the bar glides, passing
+  the fault (0.40) and the correction (0.52) exactly as the buttons change. In
+  the write-up the slider's thumb glides to its six stops (`moveTo()` in
+  `projects.js`).
+- **Two flyby sliders, two cases.** The one on the page flies v∞ = 0.45 v_esc, the
+  one in the write-up v∞ = 1.0 v_esc, so the same Π gives different numbers. Each
+  states its case beside it. They share one scale (`piAt`, exported by `flyby.js`).
 - **The quadruped's trail** is a ring of instanced lines written every 1/14 s and
   carried back by the ground's own run, so spacing is speed. The robot's speed is
   part of the schematic, not data.
 - **The flyby's blades** come from the simulator's velocities. The caption's
   sentence about them has to stay true if the scene changes.
-- **The slide fit test** measures a slide as it is when pinned, with one caption
-  showing. Measuring it unpinned made it stay unpinned.
 - **404** loads only `/assets/css/tokens.css` and `/assets/css/base.css`,
   absolute and unstamped.
 
-Lighthouse (v5), measured 2026-12-21 against a local static server
+Lighthouse (v5), measured 2026-12-22 against a local static server
 (uncompressed, HTTP/1.1, headless Chrome using this machine's GPU):
 
 | | Desktop | Mobile, simulated 4G |
 |---|---|---|
-| Performance | 100 | 97 |
+| Performance | 100 | 95 |
 | Accessibility | 100 | 100 |
 | Best practices | 100 | 100 |
 | SEO | 100 | 100 |
-| CLS | 0 | 0 |
+| CLS | 0.002 | 0 |
 
 PageSpeed Insights runs without a GPU, so its performance number may differ.
 
@@ -125,10 +128,8 @@ Both the atmosphere and the shared halo of the old Earth hero had this bug;
 the same rule applies to anything new drawn with Three.js in `demos.js`.
 
 **`overflow: hidden` disables `position: sticky`** in every browser. Nothing
-with `overflow: hidden` may be an ancestor of a sticky element. The research
-slide's sticky pin (`.slide__pin`) sits outside the clipped demo panel for that
-reason, and the clipped elements that remain (`.demo__panel`, the nav bar, the
-footer) each carry a comment noting that no sticky element lives inside.
+with `overflow: hidden` may be an ancestor of a sticky element. The awards drum's
+pin (`.drum__pin`) and the hero's rely on that; use `overflow: clip` instead.
 
 **Opacity on an ancestor removes descendants from Chrome's LCP candidate set.**
 Fading the whole panel in on load suppressed the metric entirely on mobile. Keep
@@ -151,15 +152,10 @@ old scene modules exposed a `snapshot()` for this; the current ones do not.)
 **`backdrop-filter` over a live canvas** re-blurs every frame. It cost v4 about
 800 ms of blocking time on a throttled phone. v5 uses none.
 
-**Pinned slides at short viewports.** A slide pinned for three screens is a
-sticky box exactly one viewport tall; if its content is taller, it draws over
-the slide before it. That shipped once: project 02's numeral drew over project
-01 in a short window. The rule now: a window 800px tall or shorter
-(`max-height: 800px`) gets a compact slide layout sized to fit about 600px under
-the bar, and `sections.js` measures each slide and unpins any that still do not
-fit (`.is-unpinned`), so it reads as a normal page section. If you add content
-to a slide, check it at a short window height, and keep the compact rules in
-`sections.css` in step.
+**Short windows.** A project section is at least a screen tall and grows if its
+words need more. A window 800px tall or shorter (`max-height: 800px`) gets a
+compact layout so one project still fits about a screen. If you add content,
+check it at 1225×613.
 
 ---
 
@@ -174,8 +170,8 @@ to a slide, check it at a short window height, and keep the compact rules in
    committed). The Oberth one quotes the 19 October audit (600 tests, 69/69
    outputs); its analysis numbers and the nine-claim register were unchanged, and
    Robbins (1966) is still unread. Re-check both whenever either repository moves.
-3. **Safari is untested.** Most likely to differ: `background-clip: text` on the
-   manifesto and the 3D transforms of the awards drum.
+3. **Safari is untested.** Most likely to differ: the 3D transforms of the
+   awards drum.
 4. **The quadruped is a stand-in.** It is geometry authored from primitives in
    Laikago proportions. The URDF the research actually trains on ships inside
    pybullet's own data directory, not in the project repository, so its

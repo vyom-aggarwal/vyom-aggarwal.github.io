@@ -2,8 +2,8 @@
    hero.js — the page chrome and the hero.
 
    The theme toggle, the bar (menu, current section, progress),
-   the launch vehicle, the manifesto fill, the painted strips, the
-   ⌘K menu and the footer wordmark. All of it is enhancement: with
+   the launch vehicle, the painted strips, the ⌘K menu and the footer
+   wordmark. All of it is enhancement: with
    this file removed the page renders, reads and navigates.
    ═══════════════════════════════════════════════════════════ */
 
@@ -92,7 +92,7 @@ const toggleTheme = (() => {
   /* after first paint, but soon: it is what the page opens on. A
      timer, not a frame: a background tab holds frames back */
   setTimeout(() => {
-    import('./vehicle.js?v=e56d761f')
+    import('./vehicle.js?v=ad2c9d3e')
       .then(({ initVehicle }) => initVehicle(canvas, { reducedMotion }))
       .catch(() => { root.classList.add('no-gl'); /* the flat one shows */ });
   }, 60);
@@ -111,24 +111,7 @@ const toggleTheme = (() => {
 })();
 
 /* ── live local time and the copy button (clock.js) ──────── */
-import('./clock.js?v=e56d761f').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
-
-/* ── the manifesto fills as it is read ─────────────────────
-   Each line's ink runs left to right as the line crosses the
-   middle band of the viewport. Under reduced motion the CSS
-   default, fully inked, stands. */
-(function initFill() {
-  const lines = Array.from(document.querySelectorAll('[data-fill]'));
-  if (!lines.length || reducedMotion) return;
-  onScroll(() => {
-    for (const el of lines) {
-      const r = el.getBoundingClientRect();
-      const start = innerHeight * 0.88, end = innerHeight * 0.42;
-      const p = Math.min(1, Math.max(0, (start - r.top) / (start - end)));
-      el.style.setProperty('--fill', `${(p * 100).toFixed(1)}%`);
-    }
-  });
-})();
+import('./clock.js?v=ad2c9d3e').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
 
 /* ── the command menu ──────────────────────────────────────
    ⌘K / Ctrl K anywhere. Every command is something already on the
@@ -146,7 +129,6 @@ import('./clock.js?v=e56d761f').then(({ initClock }) => initClock()).catch(() =>
   const href = (url, blank) => () => { if (blank) window.open(url, '_blank', 'noopener'); else location.href = url; };
 
   const COMMANDS = [
-    { group: 'Go to', label: 'About', hint: '', run: go('profile') },
     { group: 'Go to', label: 'Research', hint: '', run: go('research') },
     { group: 'Go to', label: 'Experience', hint: '', run: go('work') },
     { group: 'Go to', label: 'Education', hint: '', run: go('education') },
