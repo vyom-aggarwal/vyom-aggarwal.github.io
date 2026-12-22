@@ -90,7 +90,7 @@
 .slide:not([data-step]) .tabs__say p + p { margin-top: 10px; }
 
 .demo { position: relative; min-width: 0; margin-top: var(--s-5); }
-.demo__panel { position: relative; aspect-ratio: 4 / 3; margin-inline: calc(-1 * var(--gutter)); overflow: hidden; }
+.demo__panel { position: relative; aspect-ratio: 4 / 3; pointer-events: none; margin-inline: calc(-1 * var(--gutter)); overflow: hidden; }
 .demo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .demo__hud {
   position: absolute; left: 0; top: 14px;
@@ -127,23 +127,29 @@ html:not(.js) .demo { display: none; }
     position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h));
     display: flex; align-items: center; padding-block: 0;
   }
+  .js .slide:not(.is-unpinned) .slide__pin { overflow: clip; }
   .js .slide:not(.is-unpinned) .slide__pin > .wrap { position: static; }
   .js .slide:not(.is-unpinned) .slide__text { position: relative; z-index: 1; }
-  .js .slide:not(.is-unpinned) .demo { margin: 0; position: static; }
-  .js .slide:not(.is-unpinned) :is(.demo__track, .demo__key) { position: absolute; margin: 0; }
-  .js .slide:not(.is-unpinned) .demo__panel { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; }
+  /* the figure is a column on the right of the window; its panel runs
+     back out to every edge */
+  .js .slide:not(.is-unpinned) .demo {
+    --edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+    --from: calc(var(--edge) + clamp(400px, 34vw, 560px) + 5vw);
+    position: absolute; inset: 28px var(--edge) 24px var(--from); margin: 0;
+    display: flex; flex-direction: column;
+  }
+  .js .slide:not(.is-unpinned) .demo > * { position: relative; z-index: 1; }
+  .js .slide:not(.is-unpinned) .demo__panel {
+    position: absolute; z-index: 0; aspect-ratio: auto; margin: 0;
+    inset: -28px auto -24px calc(-1 * var(--from)); width: 100vw;
+  }
   /* the words keep a clear field; the scene runs in under it */
   .js .slide:not(.is-unpinned) .demo__panel::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(90deg, #07090C 24%, rgb(7 9 12 / 0) 50%);
   }
-  .js .slide:not(.is-unpinned) :is(.demo__hud, .demo__track, .demo__key, .demo__cap) {
-    left: max(calc(var(--gutter) + clamp(400px, 34vw, 560px) + 5vw), calc((100vw - var(--max)) / 2 + var(--gutter) + 34vw + 5vw));
-    right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); z-index: 1;
-  }
-  .js .slide:not(.is-unpinned) .demo__hud { top: 28px; right: auto; }
-  .js .slide:not(.is-unpinned) .demo__track, .js .slide:not(.is-unpinned) .demo__key { bottom: 96px; }
-  .js .slide:not(.is-unpinned) .demo__cap { position: absolute; bottom: 24px; margin: 0; }
+  .js .slide:not(.is-unpinned) .demo__hud { left: 0; top: 0; margin-bottom: auto; }
+  .js .slide:not(.is-unpinned) .demo__key { position: absolute; right: 0; top: 0; margin: 0; }
 
   .js .slide.is-unpinned { height: auto; }
   .js .slide.is-unpinned .slide__pin { position: relative; top: 0; height: auto; display: block; padding-block: var(--s-7); }
@@ -159,9 +165,9 @@ html:not(.js) .demo { display: none; }
   .js .tabs__tab { min-height: 40px; }
   .js .tabs__say { margin-top: 12px; }
   .js .tabs__say p, .js .slide__meta { font-size: 0.875rem; line-height: 1.45; }
-  .js .slide:not(.is-unpinned) .demo__hud { top: 18px; }
-  .js .slide:not(.is-unpinned) .demo__cap { bottom: 14px; font-size: 0.75rem; line-height: 1.45; }
-  .js .slide:not(.is-unpinned) :is(.demo__track, .demo__key) { bottom: 78px; }
+  .js .slide:not(.is-unpinned) .demo { inset-block: 18px 14px; }
+  .js .slide:not(.is-unpinned) .demo__panel { inset-block: -18px -14px; }
+  .js .slide:not(.is-unpinned) .demo__cap { margin-top: 8px; font-size: 0.75rem; line-height: 1.45; }
 }
 
 .nojs-note { display: none; }

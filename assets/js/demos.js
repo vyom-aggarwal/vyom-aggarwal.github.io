@@ -9,7 +9,7 @@
      initQuadruped   a quadruped trotting under a base policy, with the
                      lines of its legs left behind it every fourteenth
                      of a second. One knee seizes: from there its lines
-                     run straight and orange, and the exposures crowd
+                     stop folding and run orange, and the exposures crowd
                      together as the robot slows. The correction
                      re-levels the body and they open out again. Driven
                      by progress 0 → 1 along the trial, fault at 0.40
@@ -37,8 +37,8 @@
    loops: each change of state renders a single settled frame.
    ═══════════════════════════════════════════════════════════ */
 
-import * as THREE from './three.module.min.js?v=6fc215b1';
-import { simulate, fromTargets } from './oberth.js?v=6fc215b1';
+import * as THREE from './three.module.min.js?v=29efdd1d';
+import { simulate, fromTargets } from './oberth.js?v=29efdd1d';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const clamp01 = (v) => clamp(v, 0, 1);
@@ -205,7 +205,7 @@ export function initQuadruped(canvas, { reducedMotion = false, aside = false } =
 
   /* quartered discs, the targets a camera tracks a joint by */
   const QUARTERS = 'vO.x * vO.y * 900.0';
-  const body4 = painted('(abs(vO.x) > 0.21 ? 1.0 : -1.0) * min(abs(abs(vO.x) - 0.21), min(abs(abs(vO.x) - 0.40), abs(vO.y - 0.0))) * (vO.y > 0.0 ? 1.0 : -1.0) * (abs(vO.x) > 0.40 ? -1.0 : 1.0) * (abs(vO.x) > 0.21 ? 1.0 : (vO.y > 0.0 ? 1.0 : -1.0))');
+  const body4 = painted('max(min(min(abs(vO.x) - 0.21, 0.40 - abs(vO.x)), vO.y), min(abs(vO.x) - 0.40, -vO.y))');
   const white = new THREE.MeshStandardMaterial({ color: PAINT, roughness: 0.55 });
   const black = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 0.6 });
   const target = painted(QUARTERS);
@@ -639,7 +639,7 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
     void main(){
       vUp = position.y; vBurn = aWhen.y;
       vFlown = step(aWhen.x, uNow);
-      vJust = exp(-max(uNow - aWhen.x, 0.0) * 16.0) * vFlown;
+      vJust = exp(-max(uNow - aWhen.x, 0.0) * 70.0) * vFlown;
       vEdge = smoothstep(0.0, 0.09, aWhen.x) * smoothstep(1.0, 0.91, aWhen.x);
       /* the blades rise from the periapsis outward when a run comes up */
       float rise = clamp(uGrow * 1.9 - abs(aWhen.x - 0.5) * 1.8, 0.0, 1.0);
@@ -653,10 +653,10 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
     varying float vUp; varying float vBurn; varying float vFlown; varying float vJust; varying float vEdge;
     void main(){
       vec3 col = mix(uCoast, uBurn, vBurn);
-      float a = mix(0.10, 0.80, vUp * vUp) * mix(0.34, 1.0, vFlown);
+      float a = mix(0.12, 0.95, vUp) * mix(0.30, 1.0, vFlown);
       float tip = smoothstep(0.955, 0.97, vUp);
       a = max(a, tip * mix(0.45, 1.0, vFlown));
-      col = mix(col, uPaint, max(tip * 0.55 * vFlown, vJust * 0.85));
+      col = mix(col, uPaint, max(tip * 0.4 * vFlown, vJust * 0.8));
       a = min(1.0, a + vJust * 0.6) * vEdge * uFade;
       gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a);
     }`;
@@ -734,13 +734,12 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
     `uniform vec3 uBurn; uniform vec3 uPaint; uniform float uFade; varying float vY; varying vec3 vN; varying vec3 vV;
      void main(){
        float mu = abs(dot(normalize(vN), normalize(vV)));
-       float a = (1.0 - vY) * (1.0 - vY) * smoothstep(0.0, 0.7, mu) * uFade;
-       vec3 c = linearToOutputTexel(vec4(mix(uBurn, uPaint, pow(1.0 - vY, 4.0) * mu * 0.8), 1.0)).rgb;
+       float a = vY * vY * smoothstep(0.0, 0.8, mu) * uFade;
+       vec3 c = linearToOutputTexel(vec4(mix(uBurn, uPaint, pow(vY, 5.0) * mu * 0.9), 1.0)).rgb;
        gl_FragColor = vec4(c * a, a);
      }`);
-  const plume = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.085, 0.5, 24, 1, true).rotateX(Math.PI), plumeMat);
-  plume.position.y = -0.35;
-  plume.scale.y = 1;
+  const plume = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.6, 24, 1, true), plumeMat);
+  plume.position.y = -0.4;
   craft.add(plume);
   craft.scale.setScalar(1.15);
   scene.add(craft);
@@ -761,7 +760,7 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
 
   let dist = 9;
   const look = new THREE.Vector3(0, 0.1, 0.1);
-  S.onResize = (a, beside) => { dist = beside ? 8.6 * Math.max(1, 1.05 / a) : 8.2 * Math.max(1, 1.5 / a); };
+  S.onResize = (a, beside) => { dist = beside ? 7.7 * Math.max(1, 1.05 / a) : 8.2 * Math.max(1, 1.5 / a); };
 
   S.render = (dt, t) => {
     const run = runs[idx];

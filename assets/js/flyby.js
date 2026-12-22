@@ -20,7 +20,7 @@
    unpowered arrival and the textbook impulsive departure.
    ═══════════════════════════════════════════════════════════ */
 
-import { simulate, fromTargets } from './oberth.js?v=6fc215b1';
+import { simulate, fromTargets } from './oberth.js?v=29efdd1d';
 
 const CASE = { vOverVesc: 1.0, dvOverVp: 0.1, dvOverC: 0.3 };
 
@@ -171,11 +171,11 @@ export function initFlyby(canvas, root, { reducedMotion = false } = {}) {
     let yMax = 0, xMax = 1;
     for (const st of burn.y) { yMax = Math.max(yMax, Math.abs(st[1])); xMax = Math.max(xMax, st[0]); }
     const half = Math.max(yMax, 1.4);
-    const up = xMax * 1.18;
+    const up = xMax * 1.12;
     const cy = h * 0.80;
     /* on a phone the readout pill covers the top of the stage, so the
        periapsis has to stay below it */
-    const top = w < 640 ? 70 : 14;
+    const top = w < 640 ? 84 : 62;
     const s = Math.max(0.5, Math.min((w * 0.46) / half, (cy - top) / up));
     view = { s, cx: w / 2, cy };
 
@@ -255,63 +255,49 @@ export function initFlyby(canvas, root, { reducedMotion = false } = {}) {
     return { x, y, vx: a.vx, vy: a.vy, burn: t >= track[burnAt.from].t && t <= track[burnAt.to].t };
   }
 
-  /* the planet, drawn inside the periapsis radius so there is
-     something to see (the model treats it as a point mass): lit from
-     the upper left, a soft terminator, faint bands, a thin blue limb
-     and an atmosphere glow on the sunward side. Too small to read
-     as a body, it falls back to a point. */
-  const SUN = [-0.62, -0.78];
+  /* the planet, as the symbol for a centre of mass, which is all the
+     model takes it to be. Too small to read, it falls back to a point. */
   function planet(cx, cy, R) {
     if (R < 6) {
       ctx.fillStyle = C.ink;
       ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, 2 * Math.PI); ctx.fill();
       return;
     }
-    const [lx, ly] = SUN;
     ctx.save();
-
-    /* the atmosphere, brighter toward the sun */
-    const atmo = ctx.createRadialGradient(cx + lx * R * 0.12, cy + ly * R * 0.12, R * 0.92, cx, cy, R * 1.38);
-    atmo.addColorStop(0, rgba(C.signal, 0.3));
-    atmo.addColorStop(0.35, rgba(C.signal, 0.1));
-    atmo.addColorStop(1, rgba(C.signal, 0));
-    ctx.fillStyle = atmo;
-    ctx.beginPath(); ctx.arc(cx, cy, R * 1.4, 0, 2 * Math.PI); ctx.fill();
-
-    /* the disc, its bands, and the day side */
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI);
     ctx.fillStyle = C.bg;
-    ctx.fill();
-    ctx.clip();
-    for (let k = 0; k < 9; k++) {
-      const y = cy - R + ((k * 0.37 + 0.11) % 1) * 2 * R;
-      const hh = R * (0.06 + ((k * 0.53) % 1) * 0.12);
-      ctx.fillStyle = rgba(k % 4 === 1 ? C.signal : C.ink, 0.035 + ((k * 0.29) % 1) * 0.04);
-      ctx.fillRect(cx - R, y, 2 * R, hh);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = C.ink;
+    for (const q of [0, 1]) {
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R, Math.PI * (q - 0.5), Math.PI * q); ctx.closePath(); ctx.fill();
     }
-    const day = ctx.createRadialGradient(cx + lx * R * 0.55, cy + ly * R * 0.55, 0, cx + lx * R * 0.2, cy + ly * R * 0.2, R * 1.45);
-    day.addColorStop(0, rgba(C.ink, 0.3));
-    day.addColorStop(0.45, rgba(C.ink, 0.12));
-    day.addColorStop(1, rgba(C.ink, 0));
-    ctx.fillStyle = day;
-    ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-    /* the night side, a soft terminator rather than a hard edge */
-    const night = ctx.createLinearGradient(cx + lx * R * 0.1, cy + ly * R * 0.1, cx - lx * R, cy - ly * R);
-    night.addColorStop(0, rgba(C.bg, 0));
-    night.addColorStop(0.75, rgba(C.bg, 0.78));
-    night.addColorStop(1, rgba(C.bg, 0.92));
-    ctx.fillStyle = night;
-    ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = Math.max(1.5, R * 0.05);
+    ctx.beginPath(); ctx.arc(cx, cy, R - ctx.lineWidth / 2, 0, 2 * Math.PI); ctx.stroke();
     ctx.restore();
+  }
 
-    /* the limb, lit where the sun reaches it */
-    const limbLine = ctx.createLinearGradient(cx + lx * R, cy + ly * R, cx - lx * R, cy - ly * R);
-    limbLine.addColorStop(0, rgba(C.signal, 0.85));
-    limbLine.addColorStop(0.55, rgba(C.signal, 0.12));
-    limbLine.addColorStop(1, rgba(C.signal, 0));
+  /* equal steps of time along what is on screen: each blade stands out
+     from the path by the craft's speed there */
+  const BLADES = 120, TALL = 46;
+  function blades(tm) {
+    const [a, b] = follow, gap = (b - a) / BLADES;
     ctx.save();
-    ctx.strokeStyle = limbLine; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(cx, cy, R - 0.7, 0, 2 * Math.PI); ctx.stroke();
+    ctx.lineCap = 'butt';
+    for (let i = 0; i < BLADES; i++) {
+      const t = a + (i + 0.5) * gap;
+      const q = at(t);
+      const v = Math.hypot(q.vx, q.vy);
+      const [X, Y] = P(q.x, q.y);
+      let nx = q.vx / v, ny = q.vy / v;            /* screen normal: (vy, -vx) turned a quarter */
+      if (nx * (X - view.cx) + ny * (Y - view.cy) < 0) { nx = -nx; ny = -ny; }
+      const L = (TALL * v) / vPer;
+      const edge = Math.min(1, X / (w * 0.07), (w - X) / (w * 0.07));
+      if (edge <= 0) continue;
+      ctx.globalAlpha = edge * (tm === null || t <= tm ? 0.95 : 0.34);
+      ctx.strokeStyle = q.burn ? C.limb : C.signal;
+      ctx.lineWidth = Math.max(1.2, Math.min(7, v * gap * view.s * 0.5));
+      ctx.beginPath(); ctx.moveTo(X + nx * 7, Y + ny * 7); ctx.lineTo(X + nx * (7 + L), Y + ny * (7 + L)); ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -346,13 +332,7 @@ export function initFlyby(canvas, root, { reducedMotion = false } = {}) {
     const far = (1.8 * Math.hypot(w, h)) / s + 4;
     const R = s * 0.42;
 
-    /* the planet's pull, as light rather than as a disc */
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(40, s * 1.6));
-    g.addColorStop(0, rgba(C.signal, 0.12));
-    g.addColorStop(1, rgba(C.signal, 0));
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-
+    blades(tm);
     planet(cx, cy, R);
 
     /* periapsis radius, only while it is big enough to mean something */
@@ -363,7 +343,7 @@ export function initFlyby(canvas, root, { reducedMotion = false } = {}) {
       ctx.setLineDash([]);
       ctx.beginPath(); ctx.moveTo(cx, cy - (R >= 6 ? R + 3 : 0)); ctx.lineTo(cx, cy - s); ctx.stroke();
       ctx.fillStyle = C.ink3;
-      ctx.font = '500 11px "Geist Mono", ui-monospace, monospace';
+      ctx.font = '500 12px Geist, system-ui, sans-serif';
       ctx.fillText('r_p', cx + 7, cy - (s + (R >= 6 ? R : 0)) * 0.5);
       ctx.restore();
     }
@@ -376,31 +356,21 @@ export function initFlyby(canvas, root, { reducedMotion = false } = {}) {
     ctx.restore();
 
     /* the flown path: coast in, burn, coast out. Each coast is a fine
-       line over a soft glow; the burn a thicker warm line with a hot
-       core, bracketed where the engine starts and stops. */
+       line, the burn a thicker warm one, bracketed where the engine
+       starts and stops. */
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const { from: first, to: last } = burnAt;
     const coastIn = smooth(0, first), coastOut = smooth(last, track.length - 1);
     const coast = edgeFade(C.signal);
     ctx.strokeStyle = coast;
-    ctx.globalAlpha = 0.16; ctx.lineWidth = 7;
-    path(coastIn); ctx.stroke(); path(coastOut); ctx.stroke();
     ctx.globalAlpha = 1; ctx.lineWidth = 1.8;
     path(coastIn); ctx.stroke(); path(coastOut); ctx.stroke();
 
     const burnPts = smooth(first, last);
     const burn = edgeFade(C.limb);
-    ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = burn;
-    ctx.globalAlpha = 0.14; ctx.lineWidth = 16;
-    path(burnPts); ctx.stroke();
-    ctx.globalAlpha = 0.22; ctx.lineWidth = 8;
-    path(burnPts); ctx.stroke();
-    ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1; ctx.lineWidth = 3.6;
-    path(burnPts); ctx.stroke();
-    ctx.strokeStyle = rgba(C.ink, 0.55); ctx.lineWidth = 1;
     path(burnPts); ctx.stroke();
 
     const b0 = P(track[first].x, track[first].y), b1 = P(track[last].x, track[last].y);
