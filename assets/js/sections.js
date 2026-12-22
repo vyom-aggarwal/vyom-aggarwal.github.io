@@ -83,7 +83,7 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
   /* ── the demos, stood up once, when the section is close ── */
   const demos = new Map();
   let loading = null;
-  const load = () => loading || (loading = import('./demos.js?v=29efdd1d').then((mod) => {
+  const load = () => loading || (loading = import('./demos.js?v=ce44c51a').then((mod) => {
     for (const s of slides) {
       const canvas = s.querySelector('[data-demo]');
       if (!canvas) continue;
@@ -133,6 +133,9 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
   const fits = () => {
     for (const s of slides) {
       const text = s.querySelector('.slide__text');
+      /* measured as it is when pinned, with one caption showing */
+      s.classList.remove('is-unpinned');
+      if (wide.matches && !s.dataset.step) s.dataset.step = '1';
       const room = innerHeight - NAV - 16;
       s.classList.toggle('is-unpinned', !!text && text.getBoundingClientRect().height > room);
     }

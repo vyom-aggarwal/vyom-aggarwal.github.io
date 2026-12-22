@@ -398,14 +398,17 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     }
-    tilt = narrow ? 0.2 : 0.115;
-    /* the name spans most of the width, unless the band is short */
-    R = Math.min((W * (narrow ? 0.84 : 0.88)) / (2 * name.half), H * (narrow ? 0.3 : 0.29));
+    /* the band between the texts: the canvas laps 56px over each (CSS).
+       A short one flattens the climb, then thins the vehicle, so that
+       standing still it never covers a word */
+    const band = H - 112;
+    tilt = narrow ? 0.2 : Math.min(0.115, Math.max(0.045, (band * 0.42) / W));
+    R = Math.min((W * (narrow ? 0.84 : 0.88)) / (2 * name.half), Math.max(44, (band + 12 - W * tilt) / 2));
   };
 
   /* ── motion ─────────────────────────────────────────────── */
   const REST = 0.18;                   /* rad/s, always turning a little */
-  let roll = 0.62, vel = REST, clock = 0, night = isNight();
+  let roll = reducedMotion ? 1.02 : 0.62, vel = REST, clock = 0, night = isNight();
   let intro = reducedMotion || scrollY > 40 ? 1 : 0;
   let launch = 0;                      /* 0 standing, 1 gone */
   const want = () => {

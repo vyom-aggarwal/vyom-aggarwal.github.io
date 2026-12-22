@@ -141,7 +141,7 @@
   --fs-body: clamp(1rem, 0.97rem + 0.18vw, 1.125rem);
   --fs-lede: clamp(1.25rem, 1.05rem + 0.9vw, 1.9rem);
   --fs-h3:   clamp(1.6rem, 1.2rem + 1.5vw, 2.6rem);
-  --fs-h2:   clamp(2.5rem, 1.1rem + 5.6vw, 6.75rem);
+  --fs-h2:   clamp(2.5rem, 0.9rem + 5.2vw, 6.5rem);
 
   --lh-disp: 0.86;         /* Livery has no descenders to clear */
   --lh-body: 1.6;

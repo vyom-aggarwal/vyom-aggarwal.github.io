@@ -78,8 +78,7 @@
 .simhud {
   position: absolute; left: 16px; bottom: 14px;
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
-  padding: 8px 14px; border-radius: var(--r-sm);
-  background: rgb(7 9 12 / 0.82); border: 1px solid var(--hair-2);
+  padding: 8px 14px; background: rgb(7 9 12 / 0.82);
   font-variant-numeric: tabular-nums; font-size: var(--fs-sm); color: var(--ink-3);
 }
 .simhud b { color: var(--ink); font-weight: 500; }
@@ -90,11 +89,10 @@
 .simhud--top { top: 14px; bottom: auto; }
 
 .simkey {
-  position: absolute; left: 16px; bottom: 12px;
+  position: absolute; right: 16px; top: 16px;
   display: flex; flex-wrap: wrap; gap: 4px 16px;
   max-width: calc(100% - 32px);
-  padding: 6px 12px; border-radius: var(--r-sm);
-  background: rgb(7 9 12 / 0.82); border: 1px solid var(--hair-2);
+  padding: 6px 12px; background: rgb(7 9 12 / 0.82);
   font-variant-numeric: tabular-nums; font-size: var(--fs-xs); color: var(--ink-3);
 }
 .simkey span { display: inline-flex; align-items: center; gap: 7px; }
