@@ -76,6 +76,11 @@ The README describes what each part is. What it does not say:
   fast the vehicle is moving and speeds up the gas (`uTime`), the flicker
   (`uChurn`) and the roughness (`uRush`), and stretches or bunches the plume
   with the direction (`uPush`). Judge it from frames taken mid-scroll, not at rest.
+- **The trial's timeline is continuous.** `trialAt()` in `sections.js` maps the
+  scroll to the trial's progress, so the bar glides instead of leaping between
+  three states; the captions still switch at thirds, and the curve passes the
+  fault (0.40) and the correction (0.52) exactly there. In the write-up the
+  slider's thumb glides to its six stops (`moveTo()` in `projects.js`).
 - **The quadruped's trail** is a ring of instanced lines written every 1/14 s and
   carried back by the ground's own run, so spacing is speed. The robot's speed is
   part of the schematic, not data.

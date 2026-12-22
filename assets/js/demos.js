@@ -37,8 +37,8 @@
    loops: each change of state renders a single settled frame.
    ═══════════════════════════════════════════════════════════ */
 
-import * as THREE from './three.module.min.js?v=5f0c0a2f';
-import { simulate, fromTargets } from './oberth.js?v=5f0c0a2f';
+import * as THREE from './three.module.min.js?v=e56d761f';
+import { simulate, fromTargets } from './oberth.js?v=e56d761f';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const clamp01 = (v) => clamp(v, 0, 1);
@@ -387,7 +387,7 @@ export function initQuadruped(canvas, { reducedMotion = false, aside = false } =
      0.40, step 200; the correction ramps in from 0.52. */
   const FAULT_AT = 0.4, FIX_FROM = 0.52, FIX_TO = 0.66;
   const state = { progress: 0, speed: 1 };
-  let target01 = 0;
+  let target01 = 0, pace = 0;
   let gait = 0, stride = 0.27, liftH = 0.075, clock = 0;
   const speedFor = (p) => 1 - ramp(p, FAULT_AT, FAULT_AT + 0.08) * 0.62 + ramp(p, FIX_FROM, FIX_TO) * 0.5;
 
@@ -546,18 +546,23 @@ export function initQuadruped(canvas, { reducedMotion = false, aside = false } =
     S.lean.y = damp(S.lean.y, S.lean.ty, dt, 0.4);
     aim(t);
     if (dt) {
-      state.progress = damp(state.progress, target01, dt, 0.25);
+      /* a critically damped follow: it leaves as gently as it arrives.
+         Beside the page it is slow enough to run one notch of a mouse
+         wheel into the next; under a slider it keeps up with the hand */
+      const w = aside ? 4 : 10;
+      const off = state.progress - target01, c = pace + w * off, e = Math.exp(-w * dt);
+      state.progress = clamp01(target01 + (off + c * dt) * e);
+      pace = (pace - w * c * dt) * e;
       state.speed = speedFor(state.progress);
       pose(dt);
     }
     renderer.render(scene, camera);
+    api.onFrame?.(dt);
   };
 
-  walk(0, 6);
-  S.begin();
-
-  return {
+  const api = {
     state,
+    onFrame: null,      /* called after each drawn frame, for the readouts */
     setProgress(p) {
       const was = target01;
       target01 = clamp01(p);
@@ -568,6 +573,10 @@ export function initQuadruped(canvas, { reducedMotion = false, aside = false } =
     start: S.start,
     stop: S.stop,
   };
+
+  walk(0, 6);
+  S.begin();
+  return api;
 }
 
 /* ═══ B · the flyby ═════════════════════════════════════════ */

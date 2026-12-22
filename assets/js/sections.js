@@ -63,8 +63,9 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
 /* ── the research slides ──────────────────────────────────
    Each slide pins (CSS) for three screens of scroll. This reads how
    far through it the reader is, sets the step, 1 to 3, moves the step
-   control, and hands the step to that slide's live 3D demo (demos.js,
-   loaded when the research section comes near). The step pills are
+   control, and drives that slide's live 3D demo (demos.js, loaded when
+   the research section comes near): the flyby by step, the quadruped's
+   trial continuously, so its timeline glides with the scroll. The step pills are
    buttons: pressing one scrolls to that part of the slide.
 
    A slide pins only on a wide screen without reduced motion, and only
@@ -83,7 +84,7 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
   /* ── the demos, stood up once, when the section is close ── */
   const demos = new Map();
   let loading = null;
-  const load = () => loading || (loading = import('./demos.js?v=5f0c0a2f').then((mod) => {
+  const load = () => loading || (loading = import('./demos.js?v=e56d761f').then((mod) => {
     for (const s of slides) {
       const canvas = s.querySelector('[data-demo]');
       if (!canvas) continue;
@@ -93,6 +94,7 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
           ? mod.initFlyby(canvas, { reducedMotion, hud, aside: true })
           : mod.initQuadruped(canvas, { reducedMotion, aside: true });
         demos.set(s, demo);
+        if (demo.state) demo.onFrame = (dt) => { playOn(s, demo, dt); hudFor(s, demo); };
       } catch (e) { /* no WebGL: the slide reads without its demo */ }
     }
     update();
@@ -120,14 +122,24 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
       hud.querySelector('[data-demo-status]').textContent = ph.status;
       hud.querySelector('[data-demo-detail]').textContent = ph.detail;
     }
-    s.querySelector('.demo')?.style.setProperty('--p', p.toFixed(3));
+    s.querySelector('.demo__fill')?.style.setProperty('--p', p.toFixed(5));
   };
   const isOn = (s) => { const r = s.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-  /* the HUD follows the demo's eased progress, so it is polled on a
-     timer while a slide is visible rather than set once per step */
-  setInterval(() => { for (const [s, d] of demos) if (isOn(s)) hudFor(s, d); }, 120);
 
   const setDemo = (s, step) => demos.get(s)?.setStep(step);
+
+  /* The quadruped's trial is a timeline, so it runs as one. This maps
+     how far through the slide the reader is to how far through the
+     trial: the fault (0.40) falls where step 2 begins and the
+     correction (0.52) where step 3 does, on one smooth curve (monotone
+     cubic) that slows through the fault. */
+  const TRIAL = [0, 0.4, 0.52, 1], SLOPE = [1.2, 0.554, 0.576, 1.44];
+  const trialAt = (p) => {
+    const i = Math.min(2, Math.floor(p * 3)), u = p * 3 - i, v = 1 - u;
+    return TRIAL[i] * v * v * (1 + 2 * u) + TRIAL[i + 1] * u * u * (3 - 2 * u)
+      + (SLOPE[i] * u * v * v - SLOPE[i + 1] * u * u * v) / 3;
+  };
+  const stepAt = (p) => Math.min(3, Math.floor(p * 3) + 1);
 
   /* ── does each slide fit? ──────────────────────────────── */
   const fits = () => {
@@ -164,9 +176,11 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
         continue;
       }
       const { p } = progress(s);
-      const step = Math.min(3, Math.floor(p * 3) + 1);
+      const step = stepAt(p);
       if (s.dataset.step !== String(step)) s.dataset.step = String(step);
-      setDemo(s, step);
+      const demo = demos.get(s);
+      if (demo?.setProgress) demo.setProgress(trialAt(p));
+      else setDemo(s, step);
       marks(s, step);
     }
   }
@@ -196,13 +210,25 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
     });
   }
 
-  /* ── not pinned: the demo plays itself ─────────────────── */
+  /* ── not pinned: the demo plays itself ───────────────────
+     The trial runs straight through, rests on its end, and starts
+     again; the flyby changes case every few seconds. */
+  const RUN_S = 12, REST_S = 2;
+  let ran = 0;
+  function playOn(s, demo, dt) {
+    if (reducedMotion || !dt || pinned(s) || held.has(s)) return;
+    ran = (ran + dt) % (RUN_S + REST_S);
+    const p = Math.min(1, ran / RUN_S);
+    demo.setProgress(trialAt(p));
+    marks(s, stepAt(p));
+  }
   const auto = new Map();
   setInterval(() => {
     for (const s of slides) {
       if (pinned(s) || !isOn(s)) continue;
       if (held.has(s)) continue;
       if (reducedMotion) { setDemo(s, 3); marks(s, 3); continue; }
+      if (demos.get(s)?.setProgress) continue;      /* playOn has it */
       const n = ((auto.get(s) || 0) % 3) + 1;
       auto.set(s, n);
       setDemo(s, n);

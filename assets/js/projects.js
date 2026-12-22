@@ -32,8 +32,8 @@ function startSim(slug, d) {
 
   const kind = canvas.dataset.sim;
   const load = kind === 'fault'
-    ? import('./demos.js?v=5f0c0a2f').then(({ initQuadruped }) => initQuadruped(canvas, { reducedMotion: reduced }))
-    : import('./flyby.js?v=5f0c0a2f').then(({ initFlyby }) => initFlyby(canvas, d, { reducedMotion: reduced }));
+    ? import('./demos.js?v=e56d761f').then(({ initQuadruped }) => initQuadruped(canvas, { reducedMotion: reduced }))
+    : import('./flyby.js?v=e56d761f').then(({ initFlyby }) => initFlyby(canvas, d, { reducedMotion: reduced }));
 
   load.then((rig) => {
     sims.set(slug, rig);
@@ -206,8 +206,8 @@ for (const [slug, d] of dialogs) {
   /* The track runs the trial's own 0-500 steps rather than 1-6, so the
      thumb moves continuously and the simulation follows the drag
      instead of jumping between six positions. Six detents still exist:
-     the content pane switches at the nearest one, and releasing the
-     thumb settles onto it. */
+     the content pane switches at the nearest one, and the thumb glides
+     onto it when it is let go. */
   const DETENTS = 6;
   const SPAN = Number(range.max);            /* 500 */
   const detentAt = (n) => Math.round(((n - 1) / (DETENTS - 1)) * SPAN);
@@ -238,17 +238,36 @@ for (const [slug, d] of dialogs) {
     pane.style.height = Math.min(tallest, room) + 'px';
   };
 
+  /* The thumb glides to a detent and the simulation goes with it. It is
+     placed there outright when a dialog opens on a step, or under
+     reduced motion. */
+  let glide = 0;
+  const place = (v) => { range.value = v.toFixed(2); paintSim(slug, 1 + (v / SPAN) * (DETENTS - 1)); };
+  const moveTo = (to, smooth) => {
+    stopPlay();
+    const from = Number(range.value);
+    if (!smooth || reduced || Math.abs(to - from) < 0.5) { place(to); return; }
+    const ms = 420 + Math.abs(to - from) * 1.4;
+    let t0 = 0;
+    const frame = (now) => {
+      t0 ||= now;
+      const u = Math.min(1, (now - t0) / ms);
+      place(from + (to - from) * u * u * u * (u * (6 * u - 15) + 10));
+      glide = u < 1 ? requestAnimationFrame(frame) : 0;
+    };
+    glide = requestAnimationFrame(frame);
+  };
+
   const go = (n, push = true, moveThumb = true) => {
     current = Math.min(Math.max(Number(n) || 1, 1), steps.length);
     steps.forEach((s) => s.classList.toggle('is-active', Number(s.dataset.step) === current));
     ticks.forEach((t) => t.setAttribute('aria-current', String(Number(t.dataset.stepGo) === current)));
-    if (moveThumb) range.value = String(detentAt(current));
+    if (moveThumb) moveTo(detentAt(current), push);
     range.setAttribute('aria-valuetext', `Step ${current} of ${steps.length}, ${STEP_NAMES[current - 1]}`);
     num.textContent = String(current).padStart(2, '0');
     name.textContent = STEP_NAMES[current - 1];
     pane.scrollTop = 0;
     steps[current - 1].scrollTop = 0;
-    if (moveThumb) paintSim(slug, current);
 
     if (push && openSlug === slug) {
       const hash = `#project/${slug}` + (current > 1 ? `/${current}` : '');
@@ -281,6 +300,8 @@ for (const [slug, d] of dialogs) {
   };
 
   const stopPlay = () => {
+    cancelAnimationFrame(glide);
+    glide = 0;
     if (!raf) return;
     cancelAnimationFrame(raf);
     raf = 0;
@@ -288,6 +309,7 @@ for (const [slug, d] of dialogs) {
   };
 
   const startPlay = () => {
+    stopPlay();
     /* pressing play at the end starts over rather than doing nothing */
     const from = Number(range.value) >= SPAN - 1 ? 0 : Number(range.value);
     runFrom = from;
@@ -297,7 +319,7 @@ for (const [slug, d] of dialogs) {
     const frame = (now) => {
       const travelled = ((now - runAt) / RUN_MS) * SPAN;
       const v = Math.min(runFrom + travelled, SPAN);
-      range.value = String(Math.round(v));
+      range.value = v.toFixed(2);
       scrub(v);
       if (v >= SPAN) { stopPlay(); go(steps.length); return; }
       raf = requestAnimationFrame(frame);
@@ -310,6 +332,7 @@ for (const [slug, d] of dialogs) {
 
   /* Any hand on the controls takes over. Setting range.value in code
      does not fire input, so this only catches a real interaction. */
+  range.addEventListener('pointerdown', stopPlay);
   range.addEventListener('input', () => { stopPlay(); scrub(range.value); });
   /* settle onto the nearest detent when the thumb is let go */
   const settle = () => go(nearest(Number(range.value)));
