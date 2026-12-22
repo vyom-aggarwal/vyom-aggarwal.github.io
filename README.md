@@ -30,27 +30,25 @@ index.html          The whole page. Every word of both project write-ups is in
                     and a visitor without JavaScript both read all of it.
 404.html
 
-assets/css/         tokens · base · hero · sections · panels · projects · footer
+assets/css/         tokens · base · hero · sections · projects · footer
 assets/js/          hero      page chrome: theme, bar and progress, menu, ⌘K,
-                              entrances, manifesto fill, footer wordmark
-                    sections  the pinned research slides, anchors, lazy components
+                              manifesto fill, painted strips, footer wordmark
+                    vehicle   the rocket on the first screen (raw WebGL)
+                    sections  the pinned research slides, the awards drum
                     clock     live Pacific time and the email COPY button
-                    stack     the experience card stack
-                    flip      the education flip cards
-                    roll      numbers that roll up like an odometer
-                    terrain   the hero's potential-field map (raw WebGL)
                     demos     the two research demos in 3D: the quadruped, the flyby
                     projects · flyby   the write-up dialogs and the 2D flyby explorer
                     oberth.js   the Oberth atlas's flyby simulator, vendored
                     three.module.min.js   vendored, MIT
-assets/fonts/       Geist, Geist Mono, Instrument Serif — SIL OFL
+assets/fonts/       Livery (this site's own), Geist (SIL OFL)
 assets/img/         icons
 tools/stamp.py      Cache-busting stamper. See below.
+tools/livery.py     Draws the display face and writes livery.woff.
 ```
 
 `assets/css/tokens.css` is the single source for every colour, size, space and
 duration. Nothing downstream hardcodes a value, and the measured contrast of
-every text pair, for both themes and the navy band, is recorded in that file's
+every text pair, for both themes, is recorded in that file's
 header.
 
 `404.html` loads only `/assets/css/tokens.css` and `/assets/css/base.css`, by
@@ -80,10 +78,10 @@ it again.
 
 Two rules keep the stamper working, because it finds references by pattern:
 
-- New CSS and JS filenames are lowercase letters only (`stack.js`, not
-  `card-stack.js` or `Stack.js`). Anything else is silently left unstamped.
+- New CSS and JS filenames are lowercase letters only (`vehicle.js`, not
+  `launch-vehicle.js` or `Vehicle.js`). Anything else is silently left unstamped.
 - Every import is a literal, single-quoted relative path:
-  `import('./stack.js')` or `from './roll.js'`. A computed or double-quoted
+  `import('./vehicle.js')` or `from './oberth.js'`. A computed or double-quoted
   path is never stamped.
 
 When editing a reference by hand or by search, match the stamp optionally,
@@ -97,64 +95,46 @@ carries one.
 Sections behind one set of anchors: `#overview`, `#profile`, `#research` (also
 `#projects`), `#method`, `#work`, `#education`, `#awards`, `#contact`.
 
-Dark by default, warm charcoal (`#181714`) with cream ink, and a warm paper
-light theme (`#F6F1EA`, ink `#22282A`) on the toggle. The choice is saved in
-`localStorage` and applied by the inline script in `<head>` before first paint,
-so there is no flash of the wrong theme. The contact band is deep navy
-(`#111A2E`) in both themes; `.band` re-scopes the tokens for it. The simulation
-screens stay dark in both themes; they carry scoped tokens under `.instrument`,
-and `flyby.js` reads `--signal`, `--limb`, `--ink`, `--ink-2`, `--ink-3` and
-`--hair-2` from there. One accent blue (`#8099FF` dark, `#2D4ED8` light);
-orange only for faults, burns and live dots; a green `--ok` only for the
-decorative "available" dot.
+The look is a launch vehicle's livery: the black and white blocks, called a
+roll pattern, that let cameras measure how far a rocket has turned. Flat sky
+blue, white paint, black blocks. Day is the default theme and night is on the
+toggle; the choice is saved in `localStorage` and applied by the inline script
+in `<head>` before first paint. The research section and the simulations stay
+dark in both themes, on tokens scoped under `.instrument`, which `flyby.js` and
+`demos.js` read (`--signal`, `--limb`, `--paint`, `--ink`, `--ink-2`, `--ink-3`,
+`--hair-2`, `--inst-bg`). Orange only ever means a fault, a burn or a live dot.
 
-Type is Geist for body and UI, Geist Mono for labels and data, and Instrument
-Serif, regular and italic, for display headings and italic accents. All three
-are self-hosted, each with a metric-matched fallback `@font-face` in `base.css`.
-Only Geist and Instrument Serif italic are preloaded.
+Display type is **Livery**, a heavy block face drawn for this site by
+`tools/livery.py` (standard library only). It has one case and no Greek, so
+never set Π, η or Δ in it. `python tools/livery.py "SOME TEXT"` prints a line's
+width in em, which is how the full-width lines are fitted. Everything else is
+Geist. Both are self-hosted and preloaded.
 
-The layout is a strict 12-column grid of rounded panels (24px), with pill
-buttons and tags, under a floating nav bar that carries a scroll-progress
-hairline. The bar is a solid fill over the hero and turns to frosted glass once
-the hero is out of view, because blurring the live terrain canvas every frame is
-expensive on phones. Only the first screen's CSS (tokens, base, hero) is in the
-head; the other stylesheets are linked in the body just before the sections
-that use them.
+The mark in the bar is a V and an A sharing a stroke. Turned half way round it
+is the same shape, so it rolls on hover.
 
-The hero sits on a potential field drawn as contour lines (`terrain.js`). The
-pointer is a softened point mass that bends the equipotentials; a click drops a
-labelled mass that fades. It is decorative and aria-hidden, and without WebGL
-the hero is just its type. The hero strip shows the live time in California
-(`clock.js`). ⌘K / Ctrl K opens a command menu.
+The first screen is `vehicle.js`: one fragment shader drawing a solid of
+revolution with the name painted round it. It rolls, follows the pointer, and
+launches over the first 80% of a screen of scroll. The shader compiles in the
+background. Without graphics hardware it is redrawn only on scroll; without
+WebGL or scripting a flat CSS version stands in; under reduced motion it is
+still.
 
-About is a serif manifesto that fills in as it scrolls, two columns of text,
-four number tiles that roll up (`roll.js`) and a spec-sheet panel.
+The research section pins each project for three screens of scroll with its
+scene filling the window behind the words (`initQuadruped` and `initFlyby` in
+`demos.js`). Both are chronophotographs: exposures at equal steps of time left
+standing in one frame. The quadruped is a schematic of the mechanism (nominal,
+fault at step 200, correction), labelled as such; the flyby is the vendored
+simulator's own output for Π = 1, 10 and 100, each blade one equal step of time
+and as tall as the craft is fast. Slides pin only at 1001px wide and up, and
+only without reduced motion. A window 800px tall or shorter gets a compact
+slide, and `sections.js` unpins any slide that still does not fit
+(`.is-unpinned`).
 
-The research section pins each project for three screens of scroll and plays
-its live 3D demo through three states (`initQuadruped` and `initFlyby` in
-`demos.js`). A pill step control follows along; pressing a step scrolls to it.
-The quadruped is a schematic of the mechanism (nominal, fault at step 200,
-correction), labelled as such; the flyby is the vendored simulator's own output
-for Π = 1, 10 and 100. Slides pin only at 1001px wide and up, and only without
-reduced motion. A window 760px tall or shorter gets a compact slide that fits
-about 600px, and `sections.js` unpins any slide whose content is still taller
-than the viewport (`.is-unpinned`) rather than let it draw over its neighbour.
-
-Method is four numbered steps joined by arrows. Experience is a card stack
-(`stack.js`: drag or swipe, arrow buttons, dots, arrow keys, and a polite live
-region that says "1 of 4"). Education is two flip cards (`flip.js`). Awards is a
-bento grid that becomes a horizontal scroll-snap row on phones.
-
-The footer is the navy band: a four-column index (Index, Elsewhere including
-the Oberth interactive article, Projects opening the write-ups by deep link, and
-Say hello with the email, a copy button, phone, live time and "Open to
-internships"), a serif wordmark fitted to its column, a 0 / 0 / 0 spec box
-(cookies, trackers, frameworks) and a Back to top pill.
-
-The stack, flip and roll components start lazily: `sections.js` watches for
-each with an IntersectionObserver and imports its module when it comes near.
-Without JavaScript every stack and flip card is a plain list or card, and the
-write-ups show inline.
+Method is a checkerboard, Work a list of organisations, Education two
+edge-to-edge blocks, and Awards a six-sided drum turned by the scroll (a plain
+list on phones, under reduced motion and without scripting). ⌘K / Ctrl K opens
+a command menu.
 
 Each project's button opens a native `<dialog>` carrying the full write-up,
 deep-linkable at `#project/fault-tolerant-control` and
