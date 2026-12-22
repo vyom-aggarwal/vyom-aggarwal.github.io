@@ -20,19 +20,19 @@
    unpowered arrival and the textbook impulsive departure.
    ═══════════════════════════════════════════════════════════ */
 
-import { simulate, fromTargets } from './oberth.js?v=e56d761f';
+import { simulate, fromTargets } from './oberth.js?v=ad2c9d3e';
 
 const CASE = { vOverVesc: 1.0, dvOverVp: 0.1, dvOverC: 0.3 };
 
 /* the slider runs 0–1000 over five decades of Π, 0.01 to 1000 */
-const SPAN = 1000;
+export const SPAN = 1000;
 const LO = -2, HI = 3;
-const piAt = (v) => 10 ** (LO + ((HI - LO) * v) / SPAN);
-const valueAt = (pi) => Math.round(((Math.log10(pi) - LO) / (HI - LO)) * SPAN);
+export const piAt = (v) => 10 ** (LO + ((HI - LO) * v) / SPAN);
+export const valueAt = (pi) => Math.round(((Math.log10(pi) - LO) / (HI - LO)) * SPAN);
 
 const LOOP_MS = 6200;       /* one pass of the craft */
 const HOLD_MS = 900;        /* rests at the far end before it repeats */
-const PLAY_MS = 9000;       /* the slider's own sweep, end to end */
+export const PLAY_MS = 9000;       /* the slider's own sweep, end to end */
 
 /* ── the fixed geometry of the case ──────────────────────── */
 const vInf = CASE.vOverVesc * Math.SQRT2;          /* v_esc = √2 at r_p = 1 */
@@ -45,7 +45,7 @@ const departure = { e: (vPer + dv) ** 2 - 1, p: (vPer + dv) ** 2 };   /* r_p = 1
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const sup = (n) => String(n).split('').map((c) => SUP[c] ?? c).join('');
 
-const fmtPi = (p) => (p >= 100 ? p.toFixed(0) : p >= 10 ? p.toFixed(1) : p >= 1 ? p.toFixed(2) : p.toFixed(3));
+export const fmtPi = (p) => (p >= 100 ? p.toFixed(0) : p >= 10 ? p.toFixed(1) : p >= 1 ? p.toFixed(2) : p.toFixed(3));
 
 function fmtPct(frac) {
   if (!Number.isFinite(frac)) return '–';

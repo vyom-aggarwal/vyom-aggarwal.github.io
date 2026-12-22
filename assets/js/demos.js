@@ -21,8 +21,8 @@
 
      initFlyby       one flyby past a planet, flown by the Oberth
                      atlas's own simulator (oberth.js, vendored) for
-                     three burn lengths, Π = 1, 10 and 100. Each blade
-                     is one equal step of the simulator's time: its
+                     whatever burn length Π it is given. Each blade is
+                     one equal step of the simulator's time: its
                      height is the craft's speed, its width the
                      distance covered, orange while the engine burns.
                      The planet is drawn as the symbol for a centre of
@@ -37,8 +37,9 @@
    loops: each change of state renders a single settled frame.
    ═══════════════════════════════════════════════════════════ */
 
-import * as THREE from './three.module.min.js?v=e56d761f';
-import { simulate, fromTargets } from './oberth.js?v=e56d761f';
+import * as THREE from './three.module.min.js?v=ad2c9d3e';
+import { simulate, fromTargets } from './oberth.js?v=ad2c9d3e';
+import { fmtPi } from './flyby.js?v=ad2c9d3e';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const clamp01 = (v) => clamp(v, 0, 1);
@@ -582,7 +583,6 @@ export function initQuadruped(canvas, { reducedMotion = false, aside = false } =
 /* ═══ B · the flyby ═════════════════════════════════════════ */
 /* a slow arrival, so the path visibly turns: about 90° here */
 const CASE = { vOverVesc: 0.45, dvOverVp: 0.1, dvOverC: 0.3 };
-export const FLYBY_PIS = [1, 10, 100];
 
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 export function fmtPct(frac) {
@@ -641,7 +641,7 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
   ring.rotation.x = -Math.PI / 2;
   scene.add(ring);
 
-  /* ── the three flights ─────────────────────────────────── */
+  /* ── the flight ─────────────────────────────────── */
   const CLIP = 5.2, N = 132, TALL = 0.95;
   const BLADE_VS = `
     attribute vec3 aAt; attribute vec2 aDir; attribute vec2 aSize; attribute vec2 aWhen;
@@ -672,7 +672,25 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
       gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a);
     }`;
 
-  const runs = FLYBY_PIS.map((pi) => {
+  const aAt = new Float32Array(N * 3), aDir = new Float32Array(N * 2), aSize = new Float32Array(N * 2), aWhen = new Float32Array(N * 2);
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  for (const [name, arr, size] of [['aAt', aAt, 3], ['aDir', aDir, 2], ['aSize', aSize, 2], ['aWhen', aWhen, 2]]) {
+    geo.setAttribute(name, new THREE.InstancedBufferAttribute(arr, size).setUsage(THREE.DynamicDrawUsage));
+  }
+  geo.instanceCount = N;
+  const mat = flat(
+    { uCoast: { value: SIGNAL }, uBurn: { value: LIMB }, uPaint: { value: PAINT }, uNow: { value: 0 }, uGrow: { value: 0 }, uFade: { value: 1 } },
+    BLADE_VS, BLADE_FS);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 2;
+  scene.add(mesh);
+
+  /* one flight for one burn length, about a millisecond of work, so the
+     slider can ask for a new one on every move */
+  function fly(pi) {
     const res = simulate({ ...fromTargets(pi, CASE.vOverVesc, CASE.dvOverVp, CASE.dvOverC), record: true });
     const track = [];
     let b0 = 0, b1 = 0;
@@ -703,7 +721,6 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
     };
 
     const gap = (tB - tA) / N;
-    const aAt = new Float32Array(N * 3), aDir = new Float32Array(N * 2), aSize = new Float32Array(N * 2), aWhen = new Float32Array(N * 2);
     let top = 0;
     const shots = Array.from({ length: N }, (_, i) => { const t = tA + (i + 0.5) * gap; const q = at(t); q.t = t; q.v = Math.hypot(q.vx, q.vz); top = Math.max(top, q.v); return q; });
     shots.forEach((q, i) => {
@@ -714,23 +731,10 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
     });
     /* a burn shorter than one step still has to show */
     if (!aWhen.some((v, i) => i % 2 && v)) aWhen[2 * Math.round((((b0 + b1) / 2 - tA) / (tB - tA)) * N - 0.5) + 1] = 1;
-    const geo = new THREE.InstancedBufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
-    geo.setIndex([0, 1, 2, 0, 2, 3]);
-    geo.setAttribute('aAt', new THREE.InstancedBufferAttribute(aAt, 3));
-    geo.setAttribute('aDir', new THREE.InstancedBufferAttribute(aDir, 2));
-    geo.setAttribute('aSize', new THREE.InstancedBufferAttribute(aSize, 2));
-    geo.setAttribute('aWhen', new THREE.InstancedBufferAttribute(aWhen, 2));
-    geo.instanceCount = N;
-    const mat = flat(
-      { uCoast: { value: SIGNAL }, uBurn: { value: LIMB }, uPaint: { value: PAINT }, uNow: { value: 0 }, uGrow: { value: 0 }, uFade: { value: 0 } },
-      BLADE_VS, BLADE_FS);
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.frustumCulled = false;
-    mesh.renderOrder = 2;
-    scene.add(mesh);
-    return { pi, res, track, b0, b1, tA, tB, at, mesh, mat, fade: 0, grow: 0 };
-  });
+    for (const name of ['aAt', 'aDir', 'aSize', 'aWhen']) geo.attributes[name].needsUpdate = true;
+    return { pi, res, b0, b1, tA, tB, at };
+  }
+  let run = fly(10);
 
   /* ── the craft: the vehicle off the first screen, small ──── */
   const craft = new THREE.Group();
@@ -757,16 +761,15 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
   const UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
 
   /* ── state ─────────────────────────────────────────────── */
-  let idx = 0, clock = 0, burnGlow = 0;
+  let clock = 0, burnGlow = 0, grow = 0;
   const LOOP = 7.5;
 
   function readout() {
     if (!hud) return;
-    const r = runs[idx].res;
     const set = (sel, v) => { const el = hud.querySelector(sel); if (el) el.textContent = v; };
-    set('[data-demo-pi]', String(runs[idx].pi));
-    set('[data-demo-eta]', fmtEta(r.eta));
-    set('[data-demo-loss]', fmtPct(r.loss_rel));
+    set('[data-demo-pi]', fmtPi(run.pi));
+    set('[data-demo-eta]', fmtEta(run.res.eta));
+    set('[data-demo-loss]', fmtPct(run.res.loss_rel));
   }
 
   let dist = 9;
@@ -774,7 +777,6 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
   S.onResize = (a, beside) => { dist = beside ? 7.7 * Math.max(1, 1.05 / a) : 8.2 * Math.max(1, 1.5 / a); };
 
   S.render = (dt, t) => {
-    const run = runs[idx];
     clock = reducedMotion ? LOOP * 0.55 : (clock + dt) % LOOP;
     /* linear in the simulator's own time, so the craft keeps the
        run's real pace: fastest at periapsis */
@@ -787,15 +789,9 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
     burnGlow = reducedMotion ? (burning ? 1 : 0) : damp(burnGlow, burning ? 1 : 0, dt, 0.08);
     plumeMat.uniforms.uFade.value = burnGlow * (reducedMotion ? 1 : 0.8 + 0.2 * Math.random());
 
-    runs.forEach((r, i) => {
-      const on = i === idx;
-      r.fade = reducedMotion ? +on : damp(r.fade, +on, dt, on ? 0.1 : 0.14);
-      r.grow = reducedMotion ? 1 : on ? Math.min(1, r.grow + dt / 1.1) : r.fade < 0.02 ? 0 : r.grow;
-      r.mesh.visible = r.fade > 0.01;
-      r.mat.uniforms.uFade.value = r.fade;
-      r.mat.uniforms.uGrow.value = r.grow;
-      r.mat.uniforms.uNow.value = on ? u : 1;
-    });
+    grow = reducedMotion ? 1 : Math.min(1, grow + dt / 1.1);
+    mat.uniforms.uGrow.value = grow;
+    mat.uniforms.uNow.value = u;
 
     planet.rotation.y += dt * 0.16;
     S.lean.x = damp(S.lean.x, S.lean.tx, dt, 0.5);
@@ -811,11 +807,13 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
   S.begin();
 
   return {
-    runs,
-    setStep(n) {
-      const next = Math.min(3, Math.max(1, n)) - 1;
-      if (next !== idx) { idx = next; clock = 0; readout(); }
+    /* fly it again with another burn; the craft keeps its place in the
+       pass. Returns what the simulator returned */
+    setPi(pi) {
+      run = fly(pi);
+      readout();
       if (reducedMotion) S.once();
+      return run.res;
     },
     start: S.start,
     stop: S.stop,

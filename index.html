@@ -281,24 +281,36 @@
             Read the write-up <span class="arr" aria-hidden="true">→</span>
           </button>
 
-          <div class="tabs" role="group" aria-label="Project steps">
-            <i class="tabs__thumb" aria-hidden="true"></i>
-            <button class="tabs__tab" type="button" data-tab="1" aria-pressed="false">Π = 1</button>
-            <button class="tabs__tab" type="button" data-tab="2" aria-pressed="false">Π = 10</button>
-            <button class="tabs__tab" type="button" data-tab="3" aria-pressed="false">Π = 100</button>
+          <div class="stepper slide__ctl">
+            <div class="stepper__bar">
+              <p class="stepper__pos"><b>Π</b> <span data-pi-out>10.0</span></p>
+              <p class="stepper__name" data-pi-kept>keeps 63.6% of the impulsive Oberth bonus · loss 20.9% of&nbsp;Δv</p>
+              <div class="stepper__ctl">
+                <button class="stepper__play" type="button" data-pi-play aria-label="Play the sweep">
+                  <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.6 13 8l-8.5 5.4Z"/></svg>
+                  <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8h2.6v10.4H4.5zM8.9 2.8h2.6v10.4H8.9z"/></svg>
+                </button>
+              </div>
+            </div>
+            <input class="stepper__range" type="range" min="0" max="1000" step="any" value="600"
+                   aria-label="Burn length Π" aria-valuetext="Π 10.0, keeps 63.6% of the impulsive Oberth bonus, loss 20.9% of Δv" data-pi-range>
+            <ol class="stepper__ticks">
+              <li><button type="button" data-pi-go="0.01" aria-label="Set Π to 0.01">0.01</button></li>
+              <li><button type="button" data-pi-go="0.1" aria-label="Set Π to 0.1">0.1</button></li>
+              <li><button type="button" data-pi-go="1" aria-label="Set Π to 1">1</button></li>
+              <li><button type="button" data-pi-go="10" aria-label="Set Π to 10">10</button></li>
+              <li><button type="button" data-pi-go="100" aria-label="Set Π to 100">100</button></li>
+              <li><button type="button" data-pi-go="1000" aria-label="Set Π to 1000">1000</button></li>
+            </ol>
           </div>
-          <div class="tabs__say">
-            <p data-say="1">Π = 1: the burn lasts about one periapsis timescale. It keeps η = 0.982 of the impulsive Oberth bonus and loses about 1% of its Δv.</p>
-            <p data-say="2">Π = 10: the same Δv, spread over a burn ten times longer. η falls to 0.636, and 20.9% of the Δv is lost.</p>
-            <p data-say="3">Π = 100: η falls to 0.192. Across all 1,143 families in the sweep, the energy efficiency halves at Π between 8.4 and 40, with a median of 26.</p>
-          </div>
+          <p class="slide__note">At Π = 1 the burn lasts about one periapsis timescale. Across all 1,143 families in the sweep, the energy efficiency halves at Π between 8.4 and 40, with a median of 26.</p>
         </div>
 
         <figure class="demo demo--flyby">
           <div class="demo__panel instrument">
             <canvas class="demo__canvas" data-demo="flyby" aria-hidden="true"></canvas>
           </div>
-            <div class="demo__hud" aria-hidden="true"><span>Π <b data-demo-pi>10</b></span><span>η <b data-demo-eta>0.636</b></span><span>loss <b data-demo-loss>20.9%</b> of Δv</span></div>
+            <div class="demo__hud" aria-hidden="true"><span>Π <b data-demo-pi>10.0</b></span><span>η <b data-demo-eta>0.636</b></span><span>loss <b data-demo-loss>20.9%</b> of Δv</span></div>
             <div class="demo__key" aria-hidden="true"><span class="demo__k demo__k--burn">burn</span><span class="demo__k">coast</span></div>
           <figcaption class="demo__cap"><b>One flyby, flown by the atlas's simulator.</b> The blades are equal steps of time, each as tall as the craft is fast. The path, the burn and η are the vendored simulator's output for v∞ = 0.45 v_esc, Δv = 0.1 v_p, Δv/c = 0.3, prograde, centred on periapsis. The model treats the planet as a point mass; it is drawn to scale only so there is something to see.</figcaption>
         </figure>
