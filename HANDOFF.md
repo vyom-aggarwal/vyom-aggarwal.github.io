@@ -70,6 +70,12 @@ The README describes what each part is. What it does not say:
   may shrink by a tenth at most): an earlier version thinned the vehicle freely
   and the owner found the name squeezed. Only the tail is turned toward the
   viewer (`LEAN`) so the bell can be seen into; the letters stand straight.
+- **The flame answers the scroll.** Scrolling moves the vehicle far faster than
+  its gas streams, so a flame at its usual pace rides along like a still
+  picture (the owner saw this twice). `stream()` in `vehicle.js` measures how
+  fast the vehicle is moving and speeds up the gas (`uTime`), the flicker
+  (`uChurn`) and the roughness (`uRush`), and stretches or bunches the plume
+  with the direction (`uPush`). Judge it from frames taken mid-scroll, not at rest.
 - **The quadruped's trail** is a ring of instanced lines written every 1/14 s and
   carried back by the ground's own run, so spacing is speed. The robot's speed is
   part of the schematic, not data.

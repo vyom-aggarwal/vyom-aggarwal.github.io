@@ -37,8 +37,8 @@
    loops: each change of state renders a single settled frame.
    ═══════════════════════════════════════════════════════════ */
 
-import * as THREE from './three.module.min.js?v=0a314a79';
-import { simulate, fromTargets } from './oberth.js?v=0a314a79';
+import * as THREE from './three.module.min.js?v=5f0c0a2f';
+import { simulate, fromTargets } from './oberth.js?v=5f0c0a2f';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const clamp01 = (v) => clamp(v, 0, 1);

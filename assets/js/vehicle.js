@@ -34,6 +34,9 @@ uniform vec2 uRes;      /* px */
 uniform vec2 uAt;       /* where the name's middle sits, px */
 uniform float uR;       /* body radius, px */
 uniform float uTilt, uRoll, uTravel, uThrust, uNight, uTime;
+uniform float uChurn;   /* the clock the flames change shape by */
+uniform float uRush;    /* how fast the vehicle is being moved, 0 to 1 */
+uniform float uPush;    /* and which way: 1 forward, -1 back into its own exhaust */
 uniform float uHalf;    /* half the painted name's length */
 uniform float uReps;    /* names round the body */
 uniform sampler2D uName;
@@ -108,18 +111,19 @@ vec3 around(float y){
 /* the exhaust, b radii behind the lip and d off the axis; premultiplied,
    with less alpha than light where it glows */
 vec4 exhaust(float b0, float d, float start){
-  float b = max(b0, 0.0);
+  /* pulled out long as the vehicle runs ahead, bunched up as it backs in */
+  float b = max(b0, 0.0) * (1.0 - 0.24 * max(uPush, 0.0) + 0.55 * max(-uPush, 0.0));
   float reach = mix(0.4, 16.0, uThrust * uThrust);
-  float T = uTime;
+  float T = uTime, C = uChurn;
   float lit = smoothstep(reach, reach * 0.55, b) * smoothstep(0.0, 0.12, uThrust);
   if (lit <= 0.0) return vec4(0.0);
-  float side = d + (fbm(vec2(b * 0.55 - T * 3.2, 4.0)) - 0.5) * 0.16 * smoothstep(1.0, 7.0, b);
+  float side = d + (fbm(vec2(b * 0.55 - T * 3.2, 4.0)) - 0.5) * (0.16 + 1.1 * uRush) * smoothstep(0.3, 7.0, b);
 
   /* the jet: necks in and swells once a shock cell */
-  float beat = sin(T * 37.0) * 0.5 + sin(T * 23.3 + 1.0) * 0.5;
-  float cell = 1.55 * (1.0 + 0.035 * beat + 0.02 * sin(T * 11.0)), u = b / cell, f = fract(u);
+  float beat = sin(C * 37.0) * 0.5 + sin(C * 23.3 + 1.0) * 0.5;
+  float cell = 1.55 * (1.0 + (0.035 + 0.05 * uRush) * beat + 0.02 * sin(C * 11.0)), u = b / cell, f = fract(u);
   float dying = exp(-b * 0.13);
-  float w = BE * (0.93 - 0.11 * (0.5 - 0.5 * cos(u * 6.28318)) * dying) + 0.055 * b;
+  float w = BE * (0.93 - 0.11 * (0.5 - 0.5 * cos(u * 6.28318)) * dying) + (0.055 + 0.05 * max(-uPush, 0.0)) * b;
   float q = abs(side) / w;
 
   /* turbulence, fine and quick at the lip, large and slow downstream */
@@ -128,16 +132,16 @@ vec4 exhaust(float b0, float d, float start){
   /* what bends the flow moves slower than it and across it, so the
      flames change shape as they go instead of sliding past whole */
   vec2 slow = vec2(b * 1.0 - T * 5.6, side * 2.1 + 11.0);
-  vec2 bend = vec2(fbm(slow + vec2(0.0, T * 1.9)), fbm(slow + vec2(31.7, -T * 1.6))) - 0.5;
-  float lump = billow(flow * vec2(0.9, 1.0) + bend * 2.1);
-  float streak = fbm(vec2(b * 0.9 - T * 15.0, side * 9.0 + 40.0));
+  vec2 bend = vec2(fbm(slow + vec2(0.0, C * 1.9)), fbm(slow + vec2(31.7, -C * 1.6))) - 0.5;
+  float lump = billow(flow * vec2(0.9, 1.0) + bend * (2.1 + 0.9 * uRush));
+  float streak = fbm(vec2(b * 0.8 - T * 13.0, side * 8.0 + 40.0 + C * 0.7));
 
-  float edge = q + (lump - 0.24) * mix(0.16, 1.35, grow) ;
+  float edge = q + (lump - 0.24) * mix(0.16 + 0.34 * uRush, 1.35, grow);
   float soft = mix(0.05, 0.16, grow);
   float fire = 1.0 - smoothstep(0.98 - soft, 0.98 + soft, edge);
 
   /* heat falls off outward and downstream, and in the creases */
-  float heat = (1.22 - 0.80 * edge * edge) * exp(-b * 0.075) + (streak - 0.5) * 0.34 * smoothstep(0.1, 0.8, q);
+  float heat = (1.22 - 0.80 * edge * edge) * exp(-b * 0.075) + (streak - 0.5) * (0.42 + 0.62 * uRush) * mix(0.62, 1.0, smoothstep(0.2, 0.9, q));
   heat -= smoothstep(2.5, 9.0, b) * (0.10 + (lump - 0.2) * 0.55);
 
   /* shock diamonds: cones closing on the axis, a disc, cones opening */
@@ -159,7 +163,7 @@ vec4 exhaust(float b0, float d, float start){
   float ws = 0.80 + 0.17 * b;
   vec2 drift = vec2(b * 0.95 - T * 5.2, side * 1.35);
   vec2 ds = vec2(b * 0.66 - T * 2.6, side * 0.95);
-  vec2 bs = vec2(fbm(ds + vec2(3.0, T * 0.9)), fbm(ds + vec2(57.0, -T * 0.8))) - 0.5;
+  vec2 bs = vec2(fbm(ds + vec2(3.0, C * 0.9)), fbm(ds + vec2(57.0, -C * 0.8))) - 0.5;
   float puff = billow(drift + bs * 1.5);
   float above = billow(drift + bs * 1.5 + vec2(0.0, 0.16));
   float es = abs(side) / ws + (puff - 0.34) * 0.95;
@@ -388,7 +392,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const n of ['uRes', 'uAt', 'uR', 'uTilt', 'uRoll', 'uTravel', 'uThrust', 'uNight', 'uTime', 'uHalf', 'uReps', 'uName']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uAt', 'uR', 'uTilt', 'uRoll', 'uTravel', 'uThrust', 'uNight', 'uTime', 'uChurn', 'uRush', 'uPush', 'uHalf', 'uReps', 'uName']) U[n] = gl.getUniformLocation(prog, n);
   gl.uniform1i(U.uName, 0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -439,11 +443,12 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
     return Math.min(1.4, Math.max(0, scrollY / run));
   };
 
-  /* the exhaust's own clock. Scrolling moves the vehicle far faster
-     than its gas streams, and a flame that only kept its usual pace
-     would ride along like a picture; so the faster the vehicle moves,
-     either way, the faster the gas leaves it */
-  let gas = 0, wasAt = null;
+  /* the exhaust. Scrolling moves the vehicle far faster than its gas
+     streams, and a flame that only kept its usual pace rides along
+     like a picture. So it answers the scroll: the faster the vehicle
+     moves, either way, the faster the gas leaves it and the harder it
+     flickers, and it stretches or bunches with the direction */
+  let gas = 0, churn = 0, rush = 0, push = 0, wasAt = null;
   const travelAt = () => {
     const e = 1 - (1 - intro) ** 4;
     /* far enough that the bell and most of the plume leave the frame */
@@ -452,9 +457,15 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
   };
   const stream = (dt) => {
     const at = travelAt();
-    const speed = wasAt === null || dt <= 0 ? 0 : Math.abs(at - wasAt) / dt;   /* radii a second */
+    const v = wasAt === null || dt <= 0 ? 0 : (at - wasAt) / dt;   /* radii a second */
     wasAt = at;
-    gas = (gas + dt * (1 + Math.min(2.4, speed / 7))) % 1000;
+    const to = Math.min(1, Math.abs(v) / 14), way = Math.max(-1, Math.min(1, v / 22));
+    /* quick to answer, slow to settle, so it carries over from one
+       notch of a mouse wheel to the next */
+    rush += (to - rush) * (1 - Math.exp(-dt / (to > rush ? 0.05 : 0.45)));
+    push += (way - push) * (1 - Math.exp(-dt / (Math.abs(way) > Math.abs(push) ? 0.09 : 0.3)));
+    gas = (gas + dt * (1 + 3.6 * rush)) % 1000;
+    churn = (churn + dt * (1 + 5 * rush)) % 1000;
   };
 
   let held = false, lastY = 0;
@@ -489,6 +500,9 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
     gl.uniform1f(U.uThrust, thrust);
     gl.uniform1f(U.uNight, night);
     gl.uniform1f(U.uTime, gas);
+    gl.uniform1f(U.uChurn, churn);
+    gl.uniform1f(U.uRush, rush);
+    gl.uniform1f(U.uPush, push);
     gl.uniform1f(U.uHalf, name.half);
     gl.uniform1f(U.uReps, name.reps);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -524,7 +538,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
   if (soft && !reducedMotion) {
     let due = 0;
     addEventListener('scroll', () => {
-      if (!due && seen) due = requestAnimationFrame(() => { due = 0; launch = want(); gas = launch * 9; draw(); });
+      if (!due && seen) due = requestAnimationFrame(() => { due = 0; launch = want(); gas = churn = launch * 9; draw(); });
     }, { passive: true });
   }
   if (reducedMotion || soft) new MutationObserver(() => { night = isNight(); draw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });

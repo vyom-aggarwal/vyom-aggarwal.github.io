@@ -92,7 +92,7 @@ const toggleTheme = (() => {
   /* after first paint, but soon: it is what the page opens on. A
      timer, not a frame: a background tab holds frames back */
   setTimeout(() => {
-    import('./vehicle.js?v=0a314a79')
+    import('./vehicle.js?v=5f0c0a2f')
       .then(({ initVehicle }) => initVehicle(canvas, { reducedMotion }))
       .catch(() => { root.classList.add('no-gl'); /* the flat one shows */ });
   }, 60);
@@ -111,7 +111,7 @@ const toggleTheme = (() => {
 })();
 
 /* ── live local time and the copy button (clock.js) ──────── */
-import('./clock.js?v=0a314a79').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
+import('./clock.js?v=5f0c0a2f').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
 
 /* ── the manifesto fills as it is read ─────────────────────
    Each line's ink runs left to right as the line crosses the
