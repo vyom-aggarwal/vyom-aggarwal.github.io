@@ -2,14 +2,12 @@
    hero.js — the page chrome and the hero.
 
    The theme toggle, the bar (menu, current section, progress),
-   the potential field and its readout, the entrances, the
-   manifesto fill, the magnetic buttons, the ⌘K menu and the
-   footer wordmark. All of it is enhancement: with this file
-   removed the page renders, reads and navigates.
+   the launch vehicle, the manifesto fill, the painted strips, the
+   ⌘K menu and the footer wordmark. All of it is enhancement: with
+   this file removed the page renders, reads and navigates.
    ═══════════════════════════════════════════════════════════ */
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const root = document.documentElement;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -34,7 +32,7 @@ const toggleTheme = (() => {
   const flip = () => {
     const next = root.dataset.theme === 'light' ? 'dark' : 'light';
     root.dataset.theme = next;
-    meta?.setAttribute('content', next === 'light' ? '#F6F1EA' : '#181714');
+    meta?.setAttribute('content', next === 'light' ? '#F2F5F8' : '#0A0E16');
     try { localStorage.setItem('theme', next); } catch (e) { /* private mode: fine */ }
     label();
   };
@@ -70,15 +68,6 @@ const toggleTheme = (() => {
 
 /* ── scroll progress and the current section ─────────────── */
 (function initBar() {
-  /* frosted glass only once the hero (and its live canvas) is out of
-     view: see the .nav__in note in base.css */
-  const nav = document.querySelector('.nav');
-  const hero = document.querySelector('.hero');
-  if (nav && hero) {
-    new IntersectionObserver(([e]) => nav.classList.toggle('is-glass', !e.isIntersecting),
-      { rootMargin: '-80px 0px 0px 0px' }).observe(hero);
-  }
-
   const bar = document.querySelector('.nav__progress');
   const links = Array.from(document.querySelectorAll('.nav__links a'));
   const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
@@ -96,77 +85,33 @@ const toggleTheme = (() => {
   });
 })();
 
-/* ── the potential field ─────────────────────────────────── */
-(function initField() {
-  const canvas = document.querySelector('[data-terrain]');
-  const read = document.querySelector('[data-terrain-read]');
+/* ── the launch vehicle ──────────────────────────────────── */
+(function initHero() {
+  const canvas = document.querySelector('[data-vehicle]');
   if (!canvas) return;
-  const idle = read ? read.textContent : '';
-  const pad = (n) => String(Math.max(0, Math.round(n))).padStart(4, '0');
-  let shown = '';
-
-  const onRead = (r) => {
-    if (!read) return;
-    const text = r.inside
-      ? `FIELD · E ${pad(r.x)} · N ${pad(r.h - r.y)} · φ −${r.phi.toFixed(2)}${r.masses ? ` · ${r.masses} M` : ''}`
-      : idle;
-    if (text !== shown) { read.textContent = text; shown = text; }
-  };
-
-  const boot = () => {
-    import('./terrain.js?v=5f501276')
-      .then(({ initTerrain }) => initTerrain(canvas, { reducedMotion, onRead }))
-      .catch(() => { /* the hero is the type on the sheet without it */ });
-  };
-  /* after first paint, but soon: the field is what the page opens on.
-     A timer, not a frame: a background tab holds frames back, and the
-     map should be ready the moment the tab is looked at */
-  setTimeout(boot, 80);
+  /* after first paint, but soon: it is what the page opens on. A
+     timer, not a frame: a background tab holds frames back */
+  setTimeout(() => {
+    import('./vehicle.js?v=e56d761f')
+      .then(({ initVehicle }) => initVehicle(canvas, { reducedMotion }))
+      .catch(() => { root.classList.add('no-gl'); /* the flat one shows */ });
+  }, 60);
 })();
 
-/* ── the sub line streams in, word by word ───────────────── */
-(function initStream() {
-  const el = document.querySelector('[data-stream]');
-  if (!el || reducedMotion) return;
-  const caret = el.querySelector('.caret');
-  const words = el.firstChild.textContent.trim().split(/\s+/);
-  el.textContent = '';
-  /* the sentence stays whole for a screen reader; the moving words
-     are decoration */
-  const said = document.createElement('span');
-  said.className = 'u-sr';
-  said.textContent = words.join(' ');
-  el.appendChild(said);
-  words.forEach((w, n) => {
-    const s = document.createElement('span');
-    s.className = 'tok';
-    s.setAttribute('aria-hidden', 'true');
-    s.style.setProperty('--n', n);
-    s.textContent = n < words.length - 1 ? `${w} ` : w;
-    el.appendChild(s);
+/* ── the painted strips turn with the scroll ─────────────── */
+(function initStrips() {
+  const strips = Array.from(document.querySelectorAll('.strip'));
+  if (!strips.length || reducedMotion) return;
+  onScroll(() => {
+    for (const s of strips) {
+      const r = s.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) s.style.setProperty('--roll', Math.round((innerHeight - r.top) * 0.45));
+    }
   });
-  if (caret) el.appendChild(caret);
 })();
 
 /* ── live local time and the copy button (clock.js) ──────── */
-import('./clock.js?v=5f501276').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
-
-/* ── entrances ─────────────────────────────────────────── */
-(function initReveal() {
-  const els = document.querySelectorAll('[data-reveal]');
-  if (reducedMotion || !('IntersectionObserver' in window)) {
-    els.forEach((el) => el.classList.add('is-in'));
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add('is-in');
-      io.unobserve(e.target);
-    }
-  }, { rootMargin: '0px 0px -8% 0px' });
-  els.forEach((el) => io.observe(el));
-})();
+import('./clock.js?v=e56d761f').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
 
 /* ── the manifesto fills as it is read ─────────────────────
    Each line's ink runs left to right as the line crosses the
@@ -182,23 +127,6 @@ import('./clock.js?v=5f501276').then(({ initClock }) => initClock()).catch(() =>
       const p = Math.min(1, Math.max(0, (start - r.top) / (start - end)));
       el.style.setProperty('--fill', `${(p * 100).toFixed(1)}%`);
     }
-  });
-})();
-
-/* ── magnetic buttons, on a fine pointer only ────────────── */
-(function initMagnet() {
-  if (reducedMotion || !finePointer) return;
-  document.querySelectorAll('[data-magnet]').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      const x = e.clientX - (r.left + r.width / 2);
-      const y = e.clientY - (r.top + r.height / 2);
-      /* capped: enough to feel alive, never enough to move the target
-         out from under a click */
-      const cx = Math.max(-8, Math.min(8, x * 0.3)), cy = Math.max(-8, Math.min(8, y * 0.3));
-      el.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
-    });
-    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
   });
 })();
 
@@ -218,13 +146,12 @@ import('./clock.js?v=5f501276').then(({ initClock }) => initClock()).catch(() =>
   const href = (url, blank) => () => { if (blank) window.open(url, '_blank', 'noopener'); else location.href = url; };
 
   const COMMANDS = [
-    { group: 'Go to', label: 'About', hint: '01', run: go('profile') },
-    { group: 'Go to', label: 'Research', hint: '02', run: go('research') },
-    { group: 'Go to', label: 'Method', hint: '03', run: go('method') },
-    { group: 'Go to', label: 'Experience', hint: '04', run: go('work') },
-    { group: 'Go to', label: 'Education', hint: '04.1', run: go('education') },
-    { group: 'Go to', label: 'Recognition', hint: '05', run: go('awards') },
-    { group: 'Go to', label: 'Contact', hint: '06', run: go('contact') },
+    { group: 'Go to', label: 'About', hint: '', run: go('profile') },
+    { group: 'Go to', label: 'Research', hint: '', run: go('research') },
+    { group: 'Go to', label: 'Experience', hint: '', run: go('work') },
+    { group: 'Go to', label: 'Education', hint: '', run: go('education') },
+    { group: 'Go to', label: 'Recognition', hint: '', run: go('awards') },
+    { group: 'Go to', label: 'Contact', hint: '', run: go('contact') },
     { group: 'Projects', label: 'Fault-tolerant control', hint: 'write-up', run: openProject('fault-tolerant-control') },
     { group: 'Projects', label: 'Oberth Efficiency Atlas', hint: 'write-up', run: openProject('oberth-efficiency-atlas') },
     { group: 'Actions', label: 'Copy email address', hint: 'aggarw.vyom@gmail.com', run: () => navigator.clipboard?.writeText('aggarw.vyom@gmail.com') },

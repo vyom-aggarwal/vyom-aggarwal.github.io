@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,7 @@
 <meta name="author" content="Vyom Aggarwal">
 <link rel="canonical" href="https://vyom-aggarwal.github.io/">
 
-<meta name="theme-color" content="#181714">
+<meta name="theme-color" content="#F2F5F8">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vyom-aggarwal.github.io/">
@@ -17,29 +17,29 @@
 <meta property="og:description" content="15-year-old student researcher across two labs. Spacecraft dynamics, navigation and uncertainty, and control that has to hold after something fails. High school sophomore, class of 2029.">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" href="assets/favicon.svg?v=3d91b19d" type="image/svg+xml">
-<link rel="icon" href="assets/img/favicon-32.png?v=316f29f9" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=ab809fe1">
+<link rel="icon" href="assets/favicon.svg?v=6aac2f66" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png?v=59fe0e1b" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=daa0952b">
 
 <script>
   /* Before any paint: the JS flag the entrances are gated on, and the
-     saved theme, so a light-theme visitor never sees a dark flash. */
+     saved theme, so a night-theme visitor never sees a bright flash. */
   (function () {
     var d = document.documentElement, t = null;
     d.classList.add('js');
     try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (t === 'light') {
-      d.setAttribute('data-theme', 'light');
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F6F1EA');
+    if (t === 'dark') {
+      d.setAttribute('data-theme', 'dark');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0A0E16');
     }
   })();
 </script>
 
+<link rel="preload" href="assets/fonts/livery.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/Geist-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css?v=5f501276">
-<link rel="stylesheet" href="assets/css/base.css?v=5f501276">
-<link rel="stylesheet" href="assets/css/hero.css?v=5f501276">
+<link rel="stylesheet" href="assets/css/tokens.css?v=e56d761f">
+<link rel="stylesheet" href="assets/css/base.css?v=e56d761f">
+<link rel="stylesheet" href="assets/css/hero.css?v=e56d761f">
 <!-- Only the first screen's styles block the first paint. The rest are
      linked in the body, just before the sections that use them: a body
      stylesheet holds back only what follows it. -->
@@ -51,7 +51,7 @@
      above the body stylesheets, which load after this block. */
   html:not(.js) .proj:not([open]) {
     display: block; position: static; width: auto; max-width: none;
-    max-height: none; margin: var(--s-6) 0 0; box-shadow: none;
+    max-height: none; margin: var(--s-6) 0 0;
   }
   html:not(.js) .proj__inner { max-height: none; }
   html:not(.js) .proj__close, html:not(.js) .stepper, html:not(.js) .proj__stage,
@@ -73,50 +73,47 @@
 <header class="nav" id="nav">
   <div class="wrap"><div class="nav__in">
     <a class="brand" href="#overview" aria-label="Vyom Aggarwal, back to top">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <!-- an A drawn as a flyby: the path is the letter, the planet
-             its counter -->
-        <circle class="brand__planet" cx="16" cy="17.6" r="2.7"/>
-        <path class="brand__path" pathLength="1" d="M5 27 C10.5 15.5 12.6 5.5 16 5.5 C19.4 5.5 21.5 15.5 27 27"/>
+      <svg class="brand__mark" viewBox="0 0 35 28" aria-hidden="true">
+        <!-- V and A sharing a stroke. Turned half way round it is the
+             same mark, so it can roll. -->
+        <path d="M0 0H8L13 16L18 0H26L35 28H27L22 12L17 28H9Z"/>
       </svg>
       <span class="brand__name">Vyom Aggarwal</span>
       <span class="brand__role">/ Dynamics &amp; control</span>
     </a>
 
     <nav class="nav__links" aria-label="Sections">
-      <a href="#profile"><i>01</i>About</a>
-      <a href="#research"><i>02</i>Research</a>
-      <a href="#method"><i>03</i>Method</a>
-      <a href="#work"><i>04</i>Work</a>
-      <a href="#awards"><i>05</i>Awards</a>
+      <a href="#profile">About</a>
+      <a href="#research">Research</a>
+      <a href="#work">Work</a>
+      <a href="#awards">Awards</a>
     </nav>
 
     <div class="nav__end">
-      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
         <svg class="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2Z" fill="currentColor"/></svg>
         <svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg>
       </button>
       <button class="icon-btn nav__cmd" type="button" data-cmdk-open aria-label="Open command menu" aria-keyshortcuts="Control+K Meta+K"><kbd data-cmdk-key>⌘K</kbd></button>
-      <a class="btn btn--solid btn--sm nav__talk" href="#contact" data-magnet>Let's talk</a>
+      <a class="btn btn--solid btn--sm nav__talk" href="#contact">Let's talk</a>
       <button class="icon-btn nav__menu" type="button" data-menu aria-expanded="false" aria-controls="menu" aria-label="Open menu">
         <svg class="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 5.5h11M2.5 10.5h11"/></svg>
         <svg class="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
       </button>
     </div>
-    <i class="nav__progress" aria-hidden="true"></i>
   </div></div>
+  <i class="nav__progress" aria-hidden="true"></i>
 </header>
 
 <div class="menu" id="menu" aria-label="Menu" hidden>
   <nav class="menu__links" aria-label="Sections">
-    <a href="#profile"><i>01</i>About</a>
-    <a href="#research"><i>02</i>Research</a>
-    <a href="#method"><i>03</i>Method</a>
-    <a href="#work"><i>04</i>Work</a>
-    <a href="#awards"><i>05</i>Awards</a>
-    <a href="#contact"><i>06</i>Contact</a>
+    <a href="#profile">About</a>
+    <a href="#research">Research</a>
+    <a href="#work">Work</a>
+    <a href="#awards">Awards</a>
+    <a href="#contact">Contact</a>
   </nav>
-  <div class="menu__foot mono">
+  <div class="menu__foot">
     <a href="mailto:aggarw.vyom@gmail.com">Email</a>
     <a href="https://github.com/vyom-aggarwal" target="_blank" rel="noopener">GitHub ↗</a>
     <a href="https://www.linkedin.com/in/vyom-aggarwal/" target="_blank" rel="noopener">LinkedIn ↗</a>
@@ -127,99 +124,78 @@
 <dialog class="cmdk" id="cmdk" aria-label="Command menu">
   <div class="cmdk__in">
     <div class="cmdk__field">
-      <span class="mono dim" aria-hidden="true">›</span>
       <input class="cmdk__input" type="text" placeholder="Jump to a section, open a project, copy the email…" aria-label="Search commands" aria-controls="cmdk-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" data-cmdk-input>
       <kbd class="cmdk__esc">esc</kbd>
     </div>
     <ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Commands" data-cmdk-list></ul>
-    <p class="cmdk__foot mono dim"><span>↑↓ move</span><span>↵ run</span></p>
+    <p class="cmdk__foot"><span>↑↓ move</span><span>↵ run</span></p>
   </div>
 </dialog>
 
 <main id="main">
 
 <!-- ═══════════════ OVERVIEW ═══════════════ -->
-<section class="hero" id="overview">
-  <canvas class="hero__map" aria-hidden="true" data-terrain></canvas>
-  <div class="wrap hero__wrap">
-
-    <div class="strip mono">
-      <span>Vyom Aggarwal · Student researcher</span>
-      <span class="strip__mid">MIT CSAIL · UC Santa Cruz AIEA Lab</span>
-      <span class="strip__end"><span class="strip__time" data-clock-wrap hidden><time data-clock></time> · California</span><span class="strip__open"><i class="dot dot--ok" aria-hidden="true"></i>Open to internships</span></span>
-    </div>
-
-    <h1 class="hero__title">
-      <span class="u-sr">Vyom Aggarwal. </span>
-      <span class="line"><span>Where curiosity</span></span>
-      <span class="line line--serif"><span><em>meets precision.</em></span></span>
-    </h1>
-
-    <p class="hero__sub" data-stream>Spacecraft dynamics, navigation and the uncertainty in it, and control that has to hold after something fails.<span class="caret" aria-hidden="true"></span></p>
-
-    <ul class="hero__notes mono">
-      <li><i class="dot" aria-hidden="true"></i>15 · Sophomore · Class of 2029</li>
-      <li><i class="dia" aria-hidden="true"></i>Two labs · MIT CSAIL · UC Santa Cruz</li>
-      <li class="hero__read" aria-hidden="true"><i class="sq" aria-hidden="true"></i><span data-terrain-read>FIELD · POINT TO BEND IT · CLICK TO DROP A MASS</span></li>
+<section class="hero on-sky" id="overview">
+  <div class="hero__pin">
+    <ul class="wrap hero__facts">
+      <li>15 · Sophomore · Class of 2029</li>
+      <li>Two labs · MIT CSAIL · UC Santa Cruz</li>
+      <li>Open to internships<span data-clock-wrap hidden> · <time data-clock></time> in California</span></li>
     </ul>
 
-    <div class="hero__foot">
-      <p class="hero__lede">Student researcher across two labs, MIT CSAIL and the AIEA Lab at UC Santa Cruz. Aiming at aerospace.</p>
-      <div class="hero__cta">
-        <a class="btn btn--solid" href="#research" data-magnet>See the research <span class="arr" aria-hidden="true">→</span></a>
-        <a class="btn btn--line" href="mailto:aggarw.vyom@gmail.com" data-magnet>Get in touch</a>
+    <!-- a launch vehicle with the name painted along it (vehicle.js) -->
+    <div class="hero__stage" aria-hidden="true">
+      <p class="hero__still">Vyom Aggarwal</p>
+      <canvas class="hero__vehicle" data-vehicle></canvas>
+    </div>
+
+    <div class="wrap hero__foot">
+      <h1 class="hero__title">
+        <span class="u-sr">Vyom Aggarwal. </span>
+        <span class="line">Where curiosity</span>
+        <span class="line">meets precision.</span>
+      </h1>
+      <div class="hero__say">
+        <p class="hero__sub">Spacecraft dynamics, navigation and the uncertainty in it, and control that has to hold after something fails.</p>
+        <p class="hero__lede">Student researcher across two labs, MIT CSAIL and the AIEA Lab at UC Santa Cruz. Aiming at aerospace.</p>
+        <div class="hero__cta">
+          <a class="btn btn--solid" href="#research">See the research <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn btn--line" href="mailto:aggarw.vyom@gmail.com">Get in touch</a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ═══════════════ 01 · ABOUT ═══════════════ -->
-<link rel="stylesheet" href="assets/css/sections.css?v=5f501276">
-<link rel="stylesheet" href="assets/css/panels.css?v=5f501276">
-<link rel="stylesheet" href="assets/css/projects.css?v=5f501276">
+<link rel="stylesheet" href="assets/css/sections.css?v=e56d761f">
+<link rel="stylesheet" href="assets/css/projects.css?v=e56d761f">
+
+<div class="strip" aria-hidden="true"><i></i><i></i></div>
 
 <section class="sec" id="profile" aria-labelledby="profile-title">
   <div class="wrap">
-    <header class="sec__head">
-      <p class="sec__no"><span class="num">01</span><span class="mono">Manifesto</span></p>
-      <p class="mono dim">Fig. 00 · Instrument → result</p>
-    </header>
-
     <h2 class="mani" id="profile-title">
       <span class="u-sr">Build the instrument before the result. Know what it's worth.</span>
-      <span class="mani__line" data-fill aria-hidden="true">Build the instrument</span>
-      <span class="mani__line mani__line--in" data-fill aria-hidden="true"><em>before</em> the result.</span>
-      <span class="mani__line mani__line--in2" data-fill aria-hidden="true">Know what it's <em>worth.</em></span>    </h2>
+      <span class="mani__line" style="--w: 9.86" data-fill aria-hidden="true">Build the instrument</span>
+      <span class="mani__line" style="--w: 8.63" data-fill aria-hidden="true">before the result.</span>
+      <span class="mani__line" style="--w: 10.39" data-fill aria-hidden="true">Know what it's worth.</span>
+    </h2>
 
-    <div class="about grid12">
-      <div class="about__text" data-reveal>
+    <div class="about">
         <p class="about__lead">I'm a sophomore at <b>River Islands High School</b>, dual-enrolled at
           <b>San Joaquin Delta College</b>, doing student research in <b>two labs</b>. Aerospace is the
           field I'm aiming at, and I've chosen the work that field runs on: <b>spacecraft dynamics,
           navigation and the uncertainty in it, fault-tolerant control</b>, and the simulation and
           mathematics that have to hold underneath all three.</p>
-        <div class="about__cols">
-          <p>The range is deliberate, not scattered. <b>Spacecraft dynamics and camera uncertainty,
+          <p class="about__p">The range is deliberate, not scattered. <b>Spacecraft dynamics and camera uncertainty,
             navigation, astronomy, climate data, language-model evaluation</b> — different subjects, one
             habit underneath: build the instrument before the result, and know what a number is worth
             before quoting it. That habit is the whole of the two write-ups below, and it is why I can
             tell you what each of those figures does <em>not</em> establish.</p>
-          <p>I'm looking for an <b>aerospace engineering internship</b> — guidance, navigation and
+          <p class="about__p">I'm looking for an <b>aerospace engineering internship</b> — guidance, navigation and
             control, dynamics, simulation, or flight software — where I can be handed a scoped piece of a
             real problem and be held to the team's standard on it.</p>
-        </div>
-      </div>
-
-      <aside class="about__side" data-reveal style="--d: 1">
-        <ul class="tiles" aria-label="At a glance">
-          <li class="tile"><p class="tile__n" data-roll>15</p><p class="tile__k mono">Age</p></li>
-          <li class="tile"><p class="tile__n" data-roll>4.86</p><p class="tile__k mono">Weighted GPA</p></li>
-          <li class="tile"><p class="tile__n" data-roll>4.0</p><p class="tile__k mono">Unweighted GPA</p></li>
-          <li class="tile"><p class="tile__n" data-roll>02</p><p class="tile__k mono">Research labs</p></li>
-        </ul>
-
-        <div class="panel spec-panel">
-          <p class="panel__head"><span class="panel__label mono"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="1.5" width="11" height="13" rx="2"/><path d="M5 5h6M5 8h6M5 11h3.5"/></svg>Spec sheet</span><span class="panel__count mono">· 08</span></p>
         <dl class="spec">
           <div><dt>Age</dt><dd>15</dd></div>
           <div><dt>Year</dt><dd>Sophomore · Class of 2029</dd></div>
@@ -230,23 +206,22 @@
           <div><dt>Fields</dt><dd>Dynamics · GNC · ML</dd></div>
           <div><dt>Location</dt><dd>California</dd></div>
         </dl>
-        </div>
-      </aside>
+        <ul class="stats" aria-label="At a glance">
+          <li><p class="stats__n">15</p><p class="stats__k">Age</p></li>
+          <li><p class="stats__n">4.86</p><p class="stats__k">Weighted GPA</p></li>
+          <li><p class="stats__n">4.0</p><p class="stats__k">Unweighted GPA</p></li>
+          <li><p class="stats__n">02</p><p class="stats__k">Research labs</p></li>
+        </ul>
     </div>
   </div>
 </section>
 
 <!-- ═══════════════ 02 · RESEARCH ═══════════════ -->
-<section class="sec sec--research" id="research" aria-labelledby="research-title">
+<section class="sec sec--research on-black" id="research" aria-labelledby="research-title">
   <span class="u-anchor" id="projects" aria-hidden="true"></span>
   <div class="wrap">
-    <header class="sec__head">
-      <p class="sec__no"><span class="num">02</span><span class="mono">Selected research</span></p>
-      <p class="mono dim">Field reports · each with its repository</p>
-    </header>
-
     <div class="sec__intro">
-      <h2 class="sec__title" id="research-title">Selected work, <em>built instrument-first</em>.</h2>
+      <h2 class="sec__title disp" id="research-title">Selected work, built instrument-first.</h2>
       <p class="sec__lede">Each one built and checked its instrument before it quoted a result,
         because a number you cannot defend is worse than no number at all.</p>
     </div>
@@ -257,21 +232,20 @@
     <div class="slide__pin">
       <div class="wrap slide__grid">
         <div class="slide__text">
-          <p class="slide__count" aria-hidden="true"><span>01</span><span class="ghost">/02</span></p>
-          <p class="slide__meta mono"><span>UC Santa Cruz · AIEA Lab</span><span class="dim">PyBullet · PPO · RLS</span></p>
-          <h3 class="slide__title" id="slide-a-title">Fault-tolerant control</h3>
+          <p class="slide__meta"><span>UC Santa Cruz · AIEA Lab</span><span>PyBullet · PPO · RLS</span></p>
+          <h3 class="slide__title disp" id="slide-a-title">Fault-tolerant control</h3>
           <p class="slide__line">Exploring how a simulated quadruped can remain capable after an
             actuator failure.</p>
-          <p class="slide__state mono"><i class="dot dot--live" aria-hidden="true"></i>Baseline measured · no adaptive method beats a constant yet</p>
-          <button class="btn btn--line" type="button" aria-haspopup="dialog" data-open="fault-tolerant-control" data-magnet>
+          <p class="slide__state"><i class="dot dot--live" aria-hidden="true"></i>Baseline measured · no adaptive method beats a constant yet</p>
+          <button class="btn btn--solid" type="button" aria-haspopup="dialog" data-open="fault-tolerant-control">
             Read the write-up <span class="arr" aria-hidden="true">→</span>
           </button>
 
           <div class="tabs" role="group" aria-label="Project steps">
             <i class="tabs__thumb" aria-hidden="true"></i>
-            <button class="tabs__tab" type="button" data-tab="1" aria-pressed="false"><span class="mono">01</span>Nominal</button>
-            <button class="tabs__tab" type="button" data-tab="2" aria-pressed="false"><span class="mono">02</span>Fault</button>
-            <button class="tabs__tab" type="button" data-tab="3" aria-pressed="false"><span class="mono">03</span>Correction</button>
+            <button class="tabs__tab" type="button" data-tab="1" aria-pressed="false">Nominal</button>
+            <button class="tabs__tab" type="button" data-tab="2" aria-pressed="false">Fault</button>
+            <button class="tabs__tab" type="button" data-tab="3" aria-pressed="false">Correction</button>
           </div>
           <div class="tabs__say">
             <p data-say="1">Trained on a robot that never breaks: twelve joints in PyBullet, PPO across ten seeds, and all ten converged to a usable gait, at 0.544 m/s against a 0.5 m/s command.</p>
@@ -280,15 +254,13 @@
           </div>
         </div>
 
-        <figure class="demo" data-machine>
-          <div class="demo__panel instrument gridded">
-            <p class="demo__bar mono"><span>Fig. 01 · Quadruped, a schematic of the mechanism</span><span class="demo__live"><i class="dot dot--live" aria-hidden="true"></i>Live</span></p>
+        <figure class="demo">
+          <div class="demo__panel instrument">
             <canvas class="demo__canvas" data-demo="quadruped" aria-hidden="true"></canvas>
-            <div class="demo__hud mono keep-case" data-tone="ok" aria-hidden="true"><i class="demo__dot"></i><b data-demo-status>Nominal gait</b><span data-demo-detail>base policy · healthy</span></div>
-            <div class="demo__track mono" aria-hidden="true"><span>step 0</span><span class="demo__fault">fault · step 200</span><span>500</span><i class="demo__fill"></i></div>
-            <i class="tick tick--tl"></i><i class="tick tick--tr"></i><i class="tick tick--bl"></i><i class="tick tick--br"></i>
           </div>
-          <figcaption class="demo__cap">Not a replay of a trial: the measured figures are in the write-up. The robot is a stand-in in Laikago proportions, since the model the research trains on is not cleared for redistribution.</figcaption>
+            <div class="demo__hud" data-tone="ok" aria-hidden="true"><i class="demo__dot"></i><b data-demo-status>Nominal gait</b><span data-demo-detail>base policy · healthy</span></div>
+            <div class="demo__track" aria-hidden="true"><i class="demo__fill"></i><span>step 0</span><span class="demo__fault">fault · step 200</span><span>500</span></div>
+          <figcaption class="demo__cap"><b>Quadruped, a schematic of the mechanism.</b> Not a replay of a trial: the measured figures are in the write-up. The robot is a stand-in in Laikago proportions, since the model the research trains on is not cleared for redistribution.</figcaption>
         </figure>
       </div>
     </div>
@@ -299,22 +271,21 @@
     <div class="slide__pin">
       <div class="wrap slide__grid">
         <div class="slide__text">
-          <p class="slide__count" aria-hidden="true"><span>02</span><span class="ghost">/02</span></p>
-          <p class="slide__meta mono"><span>Spacecraft dynamics</span><span class="dim">Python · JavaScript · Dormand–Prince</span></p>
-          <h3 class="slide__title" id="slide-b-title">Oberth Efficiency Atlas</h3>
+          <p class="slide__meta"><span>Spacecraft dynamics</span><span>Python · JavaScript · Dormand–Prince</span></p>
+          <h3 class="slide__title disp" id="slide-b-title">Oberth Efficiency Atlas</h3>
           <p class="slide__line">How much of the Oberth benefit survives a real, finite burn? A
             flyby simulator across six bodies and five engine classes, with a compact test for when
             the textbook model holds.</p>
-          <p class="slide__state mono"><i class="dot" aria-hidden="true"></i>Analysis frozen · novelty claims provisional</p>
-          <button class="btn btn--line" type="button" aria-haspopup="dialog" data-open="oberth-efficiency-atlas" data-magnet>
+          <p class="slide__state"><i class="dot" aria-hidden="true"></i>Analysis frozen · novelty claims provisional</p>
+          <button class="btn btn--solid" type="button" aria-haspopup="dialog" data-open="oberth-efficiency-atlas">
             Read the write-up <span class="arr" aria-hidden="true">→</span>
           </button>
 
           <div class="tabs" role="group" aria-label="Project steps">
             <i class="tabs__thumb" aria-hidden="true"></i>
-            <button class="tabs__tab" type="button" data-tab="1" aria-pressed="false"><span class="mono keep-case">01</span>Π = 1</button>
-            <button class="tabs__tab" type="button" data-tab="2" aria-pressed="false"><span class="mono keep-case">02</span>Π = 10</button>
-            <button class="tabs__tab" type="button" data-tab="3" aria-pressed="false"><span class="mono keep-case">03</span>Π = 100</button>
+            <button class="tabs__tab" type="button" data-tab="1" aria-pressed="false">Π = 1</button>
+            <button class="tabs__tab" type="button" data-tab="2" aria-pressed="false">Π = 10</button>
+            <button class="tabs__tab" type="button" data-tab="3" aria-pressed="false">Π = 100</button>
           </div>
           <div class="tabs__say">
             <p data-say="1">Π = 1: the burn lasts about one periapsis timescale. It keeps η = 0.982 of the impulsive Oberth bonus and loses about 1% of its Δv.</p>
@@ -323,15 +294,13 @@
           </div>
         </div>
 
-        <figure class="demo demo--flyby" data-machine>
-          <div class="demo__panel instrument gridded">
-            <p class="demo__bar mono"><span>Fig. 02 · One flyby, flown by the atlas's simulator</span><span class="demo__live"><i class="dot dot--live" aria-hidden="true"></i>Live</span></p>
+        <figure class="demo demo--flyby">
+          <div class="demo__panel instrument">
             <canvas class="demo__canvas" data-demo="flyby" aria-hidden="true"></canvas>
-            <div class="demo__hud mono keep-case" aria-hidden="true"><span>Π <b data-demo-pi>10</b></span><span>η <b data-demo-eta>0.636</b></span><span>loss <b data-demo-loss>20.9%</b> of Δv</span></div>
-            <div class="demo__key mono keep-case" aria-hidden="true"><span class="demo__k demo__k--burn">burn</span><span class="demo__k">coast</span></div>
-            <i class="tick tick--tl"></i><i class="tick tick--tr"></i><i class="tick tick--bl"></i><i class="tick tick--br"></i>
           </div>
-          <figcaption class="demo__cap">The path, the burn and η are the vendored simulator's output for v∞ = 0.45 v_esc, Δv = 0.1 v_p, Δv/c = 0.3, prograde, centred on periapsis. The model treats the planet as a point mass; it is drawn to scale only so there is something to see.</figcaption>
+            <div class="demo__hud" aria-hidden="true"><span>Π <b data-demo-pi>10</b></span><span>η <b data-demo-eta>0.636</b></span><span>loss <b data-demo-loss>20.9%</b> of Δv</span></div>
+            <div class="demo__key" aria-hidden="true"><span class="demo__k demo__k--burn">burn</span><span class="demo__k">coast</span></div>
+          <figcaption class="demo__cap"><b>One flyby, flown by the atlas's simulator.</b> The blades are equal steps of time, each as tall as the craft is fast. The path, the burn and η are the vendored simulator's output for v∞ = 0.45 v_esc, Δv = 0.1 v_p, Δv/c = 0.3, prograde, centred on periapsis. The model treats the planet as a point mass; it is drawn to scale only so there is something to see.</figcaption>
         </figure>
       </div>
     </div>
@@ -374,7 +343,7 @@
               </button>
             </div>
           </div>
-          <input class="stepper__range" type="range" min="0" max="500" step="1" value="0"
+          <input class="stepper__range" type="range" min="0" max="500" step="any" value="0"
                  aria-label="Trial step" aria-valuetext="Step 1 of 6, Premise" data-step-range>
           <ol class="stepper__ticks">
           <li><button type="button" data-step-go="1" aria-current="true">Premise</button></li>
@@ -811,240 +780,163 @@
   </div>
 </section>
 
-<!-- ═══════════════ 03 · METHOD ═══════════════ -->
-<section class="sec" id="method" aria-labelledby="method-title">
+<!-- ═══════════════ 03 · WORK ═══════════════ -->
+<section class="sec" id="work" aria-labelledby="work-title">
   <div class="wrap">
-    <header class="sec__head">
-      <p class="sec__no"><span class="num">03</span><span class="mono">Method</span></p>
-      <p class="mono dim">The same four steps, both projects</p>
-    </header>
+    <h2 class="sec__title disp" id="work-title">Two labs, and the work around them.</h2>
 
-    <div class="sec__intro sec__intro--center">
-      <h2 class="sec__title" id="method-title">The instrument first.<br><em>The result after.</em></h2>
-    </div>
-
-    <ol class="steps4">
-      <li class="steps4__item" data-reveal>
-        <p class="steps4__no"><span class="steps4__node mono">01</span><i class="steps4__arr" aria-hidden="true"></i></p>
-        <h3 class="steps4__title">Instrument</h3>
-        <p class="steps4__body">Build the measurement before trusting it. The fault-recovery criterion
-          scored 100% recovery alongside a 36.5% fall rate, so it was rebuilt, and every recovery number
-          from before was discarded.</p>
+    <ol class="roles">
+      <li class="role">
+        <h3 class="role__org disp">Massachusetts Institute of Technology</h3>
+        <div class="role__row">
+          <p class="role__title">Student Researcher</p>
+          <p class="role__desc">Contributing to a next-generation AI platform designed to connect knowledge, surface insight, and support collaboration.</p>
+          <p class="role__date"><i class="dot dot--live" aria-hidden="true"></i>Jul 2026 — Present</p>
+        </div>
       </li>
-      <li class="steps4__item" data-reveal style="--d: 1">
-        <p class="steps4__no"><span class="steps4__node mono">02</span><i class="steps4__arr" aria-hidden="true"></i></p>
-        <h3 class="steps4__title">Reproduce</h3>
-        <p class="steps4__body">From a clean clone, with one command. The Oberth atlas's latest audit
-          rebuilt 69 of 69 outputs identically, with 600 tests passing.</p>
+      <li class="role">
+        <h3 class="role__org disp">University of California, Santa Cruz</h3>
+        <div class="role__row">
+          <p class="role__title">Student Researcher</p>
+          <p class="role__desc">Applying machine learning to robot control and to recovery behavior following faults.</p>
+          <p class="role__date"><i class="dot dot--live" aria-hidden="true"></i>Jul 2026 — Present</p>
+        </div>
       </li>
-      <li class="steps4__item" data-reveal style="--d: 2">
-        <p class="steps4__no"><span class="steps4__node mono">03</span><i class="steps4__arr" aria-hidden="true"></i></p>
-        <h3 class="steps4__title">Quote</h3>
-        <p class="steps4__body">Every figure traces to something real: a CSV, a numbers file, or a
-          simulator run. Where a figure could only be invented, there is no figure.</p>
+      <li class="role">
+        <h3 class="role__org disp">Lumiere Education</h3>
+        <div class="role__row">
+          <p class="role__title">Research Fellow</p>
+          <p class="role__desc">Completed research with Fernanda-Maria Lugo-Bolanos of Brown University.</p>
+          <p class="role__date">Jun 2026 — Sep 2026</p>
+        </div>
       </li>
-      <li class="steps4__item" data-reveal style="--d: 3">
-        <p class="steps4__no"><span class="steps4__node mono">04</span></p>
-        <h3 class="steps4__title">Bound</h3>
-        <p class="steps4__body">Say what is not established. The atlas's claim register lists nine
-          claims as provisional or assumption-dependent, each with what would settle it.</p>
+      <li class="role">
+        <h3 class="role__org disp">Apex STEM</h3>
+        <div class="role__row">
+          <p class="role__title">Founder</p>
+          <p class="role__desc">Founded and leads an independent STEM initiative.</p>
+          <p class="role__date"><i class="dot dot--live" aria-hidden="true"></i>Dec 2024 — Present</p>
+        </div>
       </li>
     </ol>
   </div>
 </section>
 
-<!-- ═══════════════ 04 · WORK ═══════════════ -->
-<section class="sec" id="work" aria-labelledby="work-title">
-  <div class="wrap">
-    <header class="sec__head">
-      <p class="sec__no"><span class="num">04</span><span class="mono">Experience</span></p>
-    </header>
-
-    <div class="work grid12">
-      <div class="work__intro">
-        <h2 class="sec__title" id="work-title">Two labs, <em>and the work around them</em>.</h2>
-      </div>
-
-      <div class="panel stackpanel" data-stack>
-        <p class="panel__head">
-          <span class="panel__label mono"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="4.5" width="13" height="9" rx="2"/><path d="M5.5 4.5V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5"/></svg>Experience<span class="panel__count stack-only" data-stack-count aria-hidden="true">· 01 / 04</span></span>
-          <span class="panel__hint mono stack-only">Drag or use the arrows</span>
-        </p>
-
-        <ol class="roles" id="roles" data-stack-list>
-          <li class="role">
-            <p class="role__top"><span class="pill" aria-hidden="true">Research</span><span class="role__date mono"><i class="dot dot--live" aria-hidden="true"></i>Jul 2026 — Present</span></p>
-            <h3 class="role__org">Massachusetts Institute of Technology</h3>
-            <p class="role__title">Student Researcher</p>
-            <p class="role__desc">Contributing to a next-generation AI platform designed to connect knowledge, surface insight, and support collaboration.</p>
-            <span class="role__no" aria-hidden="true">01</span>
-          </li>
-          <li class="role">
-            <p class="role__top"><span class="pill" aria-hidden="true">Research</span><span class="role__date mono"><i class="dot dot--live" aria-hidden="true"></i>Jul 2026 — Present</span></p>
-            <h3 class="role__org">University of California, Santa Cruz</h3>
-            <p class="role__title">Student Researcher</p>
-            <p class="role__desc">Applying machine learning to robot control and to recovery behavior following faults.</p>
-            <span class="role__no" aria-hidden="true">02</span>
-          </li>
-          <li class="role">
-            <p class="role__top"><span class="pill" aria-hidden="true">Fellow</span><span class="role__date mono">Jun 2026 — Sep 2026</span></p>
-            <h3 class="role__org">Lumiere Education</h3>
-            <p class="role__title">Research Fellow</p>
-            <p class="role__desc">Completed research with Fernanda-Maria Lugo-Bolanos of Brown University.</p>
-            <span class="role__no" aria-hidden="true">03</span>
-          </li>
-          <li class="role">
-            <p class="role__top"><span class="pill" aria-hidden="true">Founder</span><span class="role__date mono"><i class="dot dot--live" aria-hidden="true"></i>Dec 2024 — Present</span></p>
-            <h3 class="role__org">Apex STEM</h3>
-            <p class="role__title">Founder</p>
-            <p class="role__desc">Founded and leads an independent STEM initiative.</p>
-            <span class="role__no" aria-hidden="true">04</span>
-          </li>
-        </ol>
-
-        <div class="stack__ctl stack-only">
-          <button class="icon-btn" type="button" data-stack-prev aria-label="Previous role"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg></button>
-          <div class="stack__dots" data-stack-dots></div>
-          <button class="icon-btn" type="button" data-stack-next aria-label="Next role"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-        </div>
-        <p class="u-sr" aria-live="polite" data-stack-say></p>
-      </div>
-    </div>
+<!-- ═══════════════ 03.1 · EDUCATION ═══════════════ -->
+<section id="education" aria-labelledby="education-title">
+  <h2 class="u-sr" id="education-title">Education</h2>
+  <div class="edu">
+    <article class="edu__item on-black">
+      <p class="edu__num disp">4.86</p>
+      <p class="edu__unit">GPA · weighted</p>
+      <h3 class="edu__name">River Islands High School</h3>
+      <p class="edu__meta">Diploma candidate · Class of 2029</p>
+      <p>High school · Aug 2025 — Jun 2029</p>
+      <p class="edu__body">Currently a sophomore with a <b>4.86 weighted GPA</b>. Coursework includes
+        AP Computer Science Principles, STEM Leadership, and AP Psychology.</p>
+    </article>
+    <article class="edu__item on-sky">
+      <p class="edu__num disp">4.0</p>
+      <p class="edu__unit">GPA · unweighted</p>
+      <h3 class="edu__name">San Joaquin Delta College</h3>
+      <p class="edu__meta">A.S. candidate · Early College Pathway</p>
+      <p>Dual enrollment · Jun 2025 — May 2029</p>
+      <p class="edu__body">Early College Pathway program with a <b>4.0 unweighted GPA</b>. Current
+        coursework includes CS11, POLS C1000, and PSYC C1000.</p>
+    </article>
   </div>
 </section>
 
-<!-- ═══════════════ 04.1 · EDUCATION ═══════════════ -->
-<section class="sec sec--cont" id="education" aria-labelledby="education-title">
-  <div class="wrap">
-    <header class="sec__head">
-      <p class="sec__no"><span class="num">04.1</span><span class="mono">Education</span></p>
-      <p class="mono dim">Two transcripts, one track</p>
-    </header>
-    <h2 class="u-sr" id="education-title">Education</h2>
+<!-- ═══════════════ 04 · AWARDS ═══════════════ -->
+<section class="sec drumsec" id="awards" aria-labelledby="awards-title" data-drum>
+  <div class="drum__pin"><div class="wrap">
+    <h2 class="sec__title disp" id="awards-title">Recognition and competition.</h2>
 
-    <div class="edu">
-      <article class="panel flip edu__item" data-flip data-reveal>
-        <p class="panel__head">
-          <span class="panel__label mono"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M1 6 8 2.5 15 6 8 9.5Z"/><path d="M4 7.5v3.2C5 12 6.5 12.6 8 12.6s3-.6 4-1.9V7.5"/></svg>Education<span class="panel__count" aria-hidden="true">· 01 / 02</span></span>
-          <button class="flip__btn mono" type="button" aria-pressed="false" hidden data-flip-btn>Flip card</button>
-        </p>
-        <div class="flip__card">
-          <div class="flip__face flip__front">
-            <p class="mono dim">High school · Aug 2025 — Jun 2029</p>
-            <h3 class="edu__name">River Islands High School</h3>
-            <p class="edu__meta">Diploma candidate · Class of 2029</p>
-            <p class="edu__stat"><span class="edu__num" data-roll>4.86</span><span class="mono dim">GPA · weighted</span></p>
-          </div>
-          <div class="flip__face flip__back">
-            <p class="mono dim">Coursework</p>
-            <p class="edu__body">Currently a sophomore with a <b>4.86 weighted GPA</b>. Coursework includes
-              AP Computer Science Principles, STEM Leadership, and AP Psychology.</p>
-          </div>
-        </div>
-      </article>
-      <article class="panel flip edu__item" data-flip data-reveal style="--d: 1">
-        <p class="panel__head">
-          <span class="panel__label mono"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M1 6 8 2.5 15 6 8 9.5Z"/><path d="M4 7.5v3.2C5 12 6.5 12.6 8 12.6s3-.6 4-1.9V7.5"/></svg>Education<span class="panel__count" aria-hidden="true">· 02 / 02</span></span>
-          <button class="flip__btn mono" type="button" aria-pressed="false" hidden data-flip-btn>Flip card</button>
-        </p>
-        <div class="flip__card">
-          <div class="flip__face flip__front">
-            <p class="mono dim">Dual enrollment · Jun 2025 — May 2029</p>
-            <h3 class="edu__name">San Joaquin Delta College</h3>
-            <p class="edu__meta">A.S. candidate · Early College Pathway</p>
-            <p class="edu__stat"><span class="edu__num" data-roll>4.0</span><span class="mono dim">GPA · unweighted</span></p>
-          </div>
-          <div class="flip__face flip__back">
-            <p class="mono dim">Coursework</p>
-            <p class="edu__body">Early College Pathway program with a <b>4.0 unweighted GPA</b>. Current
-              coursework includes CS11, POLS C1000, and PSYC C1000.</p>
-          </div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════ 05 · AWARDS ═══════════════ -->
-<section class="sec" id="awards" aria-labelledby="awards-title">
-  <div class="wrap">
-    <header class="sec__head">
-      <p class="sec__no"><span class="num">05</span><span class="mono">Recognition</span></p>
-      <p class="mono dim">Math · computing · engineering</p>
-    </header>
-
-    <div class="sec__intro">
-      <h2 class="sec__title" id="awards-title">Recognition and <em>competition</em>.</h2>
-    </div>
-
-    <ul class="awards">
-      <li class="award panel" data-reveal>
+    <div class="awards"><ul class="awards__drum">
+      <li class="award" style="--i: 0">
         <p class="award__big">1st</p>
-        <h3 class="award__name">MATHCOUNTS</h3>
-        <p class="award__result mono">1st place</p>
-        <p class="award__desc">Took first place at the MATHCOUNTS competition.</p>
+        <div>
+          <h3 class="award__name">MATHCOUNTS</h3>
+          <p class="award__result">1st place</p>
+          <p class="award__desc">Took first place at the MATHCOUNTS competition.</p>
+        </div>
       </li>
-      <li class="award panel" data-reveal style="--d: 1">
-        <p class="award__big"><small>Top</small>~<span data-roll>14</span>%</p>
-        <h3 class="award__name">AIME Qualifier</h3>
-        <p class="award__result mono">Top ~14%</p>
-        <p class="award__desc">Placed among roughly the top 14% of AMC 12 competitors.</p>
+      <li class="award" style="--i: 1">
+        <p class="award__big"><small>Top</small>~14%</p>
+        <div>
+          <h3 class="award__name">AIME Qualifier</h3>
+          <p class="award__result">Top ~14%</p>
+          <p class="award__desc">Placed among roughly the top 14% of AMC 12 competitors.</p>
+        </div>
       </li>
-      <li class="award panel" data-reveal style="--d: 2">
-        <p class="award__big"><small>Winner</small>CA-13</p>
-        <h3 class="award__name">Congressional App Challenge</h3>
-        <p class="award__result mono">Winner · CA-13</p>
-        <p class="award__desc">Built <b>LifeLine</b>, an app for people affected by natural disasters.</p>
+      <li class="award" style="--i: 2">
+        <p class="award__big">CA-13</p>
+        <div>
+          <h3 class="award__name">Congressional App Challenge</h3>
+          <p class="award__result">Winner · CA-13</p>
+          <p class="award__desc">Built <b>LifeLine</b>, an app for people affected by natural disasters.</p>
+        </div>
       </li>
-      <li class="award panel" data-reveal>
-        <p class="award__big"><small>Top</small><span data-roll>25</span>%</p>
-        <h3 class="award__name">Stanford Math Tournament</h3>
-        <p class="award__result mono">Honorable mention</p>
-        <p class="award__desc">Placed in the top 25% of competitors.</p>
+      <li class="award" style="--i: 3">
+        <p class="award__big"><small>Top</small>25%</p>
+        <div>
+          <h3 class="award__name">Stanford Math Tournament</h3>
+          <p class="award__result">Honorable mention</p>
+          <p class="award__desc">Placed in the top 25% of competitors.</p>
+        </div>
       </li>
-      <li class="award panel" data-reveal style="--d: 1">
-        <p class="award__big"><small>Top</small><span data-roll>20</span>%</p>
-        <h3 class="award__name">Berkeley Math Tournament</h3>
-        <p class="award__result mono">Distinguished honor roll</p>
-        <p class="award__desc">Placed in the top 20% of competitors.</p>
+      <li class="award" style="--i: 4">
+        <p class="award__big"><small>Top</small>20%</p>
+        <div>
+          <h3 class="award__name">Berkeley Math Tournament</h3>
+          <p class="award__result">Distinguished honor roll</p>
+          <p class="award__desc">Placed in the top 20% of competitors.</p>
+        </div>
       </li>
-      <li class="award panel" data-reveal style="--d: 2">
+      <li class="award" style="--i: 5">
         <p class="award__big">Silver</p>
-        <h3 class="award__name">USACO Silver</h3>
-        <p class="award__result mono">2026 · 2nd contest</p>
-        <p class="award__desc">Achieved Silver division standing in the USA Computing Olympiad.</p>
+        <div>
+          <h3 class="award__name">USACO Silver</h3>
+          <p class="award__result">2026 · 2nd contest</p>
+          <p class="award__desc">Achieved Silver division standing in the USA Computing Olympiad.</p>
+        </div>
       </li>
-    </ul>
-  </div>
+    </ul></div>
+  </div></div>
 </section>
 
 </main>
 
-<!-- ═══════════════ 06 · CONTACT ═══════════════ -->
-<link rel="stylesheet" href="assets/css/footer.css?v=5f501276">
-<footer class="foot band" id="contact">
+<!-- ═══════════════ 05 · CONTACT ═══════════════ -->
+<link rel="stylesheet" href="assets/css/footer.css?v=e56d761f">
+<div class="strip" aria-hidden="true"><i></i><i></i></div>
+<footer class="foot on-black" id="contact">
   <div class="wrap">
-    <header class="sec__head">
-      <p class="sec__no"><span class="num">06</span><span class="mono">Next</span></p>
-      <p class="mono dim">Open to internships &amp; collaborations</p>
-    </header>
+    <h2 class="foot__title disp">Got a hard problem worth working through? <a class="foot__mail" href="mailto:aggarw.vyom@gmail.com">Let's build something.</a></h2>
 
-    <h2 class="foot__title">Got a hard problem worth working through? <a class="foot__mail" href="mailto:aggarw.vyom@gmail.com">Let's build something.</a></h2>
+    <div class="foot__reach" role="group" aria-label="Say hello">
+      <div class="hello__mail">
+        <a href="mailto:aggarw.vyom@gmail.com">aggarw.vyom@gmail.com</a>
+        <button class="hello__copy" type="button" data-copy="aggarw.vyom@gmail.com" aria-label="Copy email address" hidden><span data-copy-label>Copy</span></button>
+        <span class="u-sr" aria-live="polite" data-copy-say></span>
+      </div>
+      <a class="hello__row" href="tel:+12094063179">(209) 406-3179</a>
+      <p class="hello__foot"><i class="dot dot--live" aria-hidden="true"></i>Open to internships &amp; collaborations</p>
+    </div>
 
     <div class="foot__index">
       <nav class="foot__col" aria-labelledby="fi-1">
-        <p class="foot__k mono" id="fi-1"><span>Index</span><span>/01</span></p>
+        <p class="foot__k" id="fi-1">Index</p>
         <ul>
           <li><a href="#profile"><span>About</span><span class="foot__meta">Manifesto</span></a></li>
           <li><a href="#research"><span>Research</span><span class="foot__meta">02 projects</span></a></li>
-          <li><a href="#method"><span>Method</span><span class="foot__meta">04 steps</span></a></li>
           <li><a href="#work"><span>Work</span><span class="foot__meta">04 roles</span></a></li>
           <li><a href="#education"><span>Education</span><span class="foot__meta">02 schools</span></a></li>
           <li><a href="#awards"><span>Awards</span><span class="foot__meta">06 awards</span></a></li>
         </ul>
       </nav>
       <nav class="foot__col" aria-labelledby="fi-2">
-        <p class="foot__k mono" id="fi-2"><span>Elsewhere</span><span>/02</span></p>
+        <p class="foot__k" id="fi-2">Elsewhere</p>
         <ul>
           <li><a href="https://github.com/vyom-aggarwal" target="_blank" rel="noopener"><span>GitHub <span aria-hidden="true">↗</span></span><span class="foot__meta">Code</span></a></li>
           <li><a href="https://www.linkedin.com/in/vyom-aggarwal/" target="_blank" rel="noopener"><span>LinkedIn <span aria-hidden="true">↗</span></span><span class="foot__meta">Profile</span></a></li>
@@ -1052,41 +944,21 @@
         </ul>
       </nav>
       <nav class="foot__col" aria-labelledby="fi-3">
-        <p class="foot__k mono" id="fi-3"><span>Projects</span><span>/03</span></p>
+        <p class="foot__k" id="fi-3">Projects</p>
         <ul>
           <li><a href="#project/fault-tolerant-control"><span>Fault-tolerant control</span><span class="foot__meta">Write-up</span></a></li>
           <li><a href="#project/oberth-efficiency-atlas"><span>Oberth Efficiency Atlas</span><span class="foot__meta">Write-up</span></a></li>
         </ul>
       </nav>
-      <div class="foot__col">
-        <p class="foot__k mono" id="fi-4"><span>Say hello</span><span>/04</span></p>
-        <div class="hello panel" role="group" aria-labelledby="fi-4">
-          <div class="hello__mail">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="m2 4 6 5 6-5"/></svg>
-            <a href="mailto:aggarw.vyom@gmail.com">aggarw.vyom@gmail.com</a>
-            <button class="hello__copy mono" type="button" data-copy="aggarw.vyom@gmail.com" aria-label="Copy email address" hidden><span data-copy-label>Copy</span></button>
-            <span class="u-sr" aria-live="polite" data-copy-say></span>
-          </div>
-          <a class="hello__row" href="tel:+12094063179"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M3 1.8h2.6l1.2 3.2-1.7 1.1a8 8 0 0 0 4.8 4.8l1.1-1.7 3.2 1.2v2.6a1.4 1.4 0 0 1-1.5 1.4A12.4 12.4 0 0 1 1.6 3.3 1.4 1.4 0 0 1 3 1.8Z"/></svg>(209) 406-3179</a>
-          <p class="hello__foot mono"><span data-clock-wrap hidden><time data-clock></time></span><span class="hello__open"><i class="dot dot--ok" aria-hidden="true"></i>Open to internships</span></p>
-        </div>
-      </div>
     </div>
 
-    <div class="foot__mark">
-      <p class="foot__word" aria-hidden="true" data-fit><span>Vyom Aggarwal.</span></p>
-      <div class="specbox mono" role="group" aria-label="This site">
-        <div><p>Cookies</p><p class="specbox__n">0</p></div>
-        <div><p>Trackers</p><p class="specbox__n">0</p></div>
-        <div><p>Frameworks</p><p class="specbox__n">0</p></div>
-        <p class="specbox__foot"><span>Static HTML · CSS · JS</span><span>Rev. 2026</span></p>
-      </div>
-    </div>
+    <p class="foot__word" aria-hidden="true" data-fit><span>Vyom Aggarwal</span></p>
 
-    <div class="foot__bar mono">
+    <div class="foot__bar">
       <span>© 2026 Vyom Aggarwal · Student researcher</span>
-      <span class="dim foot__built">Press <kbd data-cmdk-key>⌘K</kbd> to jump anywhere</span>
-      <a class="foot__top" href="#overview"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Back to top</a>
+      <span>Static HTML · CSS · JS. No cookies, trackers or frameworks.</span>
+      <span class="foot__built">Press <kbd data-cmdk-key>⌘K</kbd> to jump anywhere</span>
+      <a class="foot__top" href="#overview">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </div>
 </footer>
@@ -1114,8 +986,8 @@
 }
 </script>
 
-<script type="module" src="assets/js/hero.js?v=5f501276"></script>
-<script type="module" src="assets/js/projects.js?v=5f501276"></script>
-<script type="module" src="assets/js/sections.js?v=5f501276"></script>
+<script type="module" src="assets/js/hero.js?v=e56d761f"></script>
+<script type="module" src="assets/js/projects.js?v=e56d761f"></script>
+<script type="module" src="assets/js/sections.js?v=e56d761f"></script>
 </body>
 </html>

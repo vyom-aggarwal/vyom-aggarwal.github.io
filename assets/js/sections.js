@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════════════
    sections.js — behaviour below the hero.
 
-   The scroll-driven research slides, anchor scrolling, and the lazy
-   start of the small components (card stacks, flip cards, number
-   roll-ups), each loaded only when its section comes near.
+   The scroll-driven research slides, the awards drum, and anchor
+   scrolling. The slides' 3D scenes are loaded only when the research
+   section comes near.
    Everything is progressive enhancement; with this file removed the
    page still reads.
    ═══════════════════════════════════════════════════════════ */
@@ -24,33 +24,53 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
   });
 }
 
-/* ── components, started when they come near ───────────── */
-function lazy(selector, load) {
-  const els = Array.from(document.querySelectorAll(selector));
-  if (!els.length) return;
-  if (!('IntersectionObserver' in window)) { load().then((init) => els.forEach(init)).catch(() => {}); return; }
-  const io = new IntersectionObserver((entries) => {
-    const near = entries.filter((e) => e.isIntersecting).map((e) => e.target);
-    if (!near.length) return;
-    near.forEach((el) => io.unobserve(el));
-    load().then((init) => near.forEach(init)).catch(() => { /* the plain list stands */ });
-  }, { rootMargin: '300px 0px' });
-  els.forEach((el) => io.observe(el));
-}
-lazy('[data-stack]', () => import('./stack.js?v=5f501276').then((m) => m.initStack));
-lazy('[data-flip]', () => import('./flip.js?v=5f501276').then((m) => m.initFlip));
-lazy('[data-roll]', () => import('./roll.js?v=5f501276').then((m) => m.initRoll));
+/* ── the awards drum ──────────────────────────────────────
+   Six faces, one award to each, turned by the scroll. It rests on each
+   face and turns between them. On a small screen or under reduced
+   motion the CSS never makes a drum of it and the list stands. */
+(function initDrum() {
+  const sec = document.querySelector('[data-drum]');
+  const drum = sec?.querySelector('.awards__drum');
+  if (!drum) return;
+  const can = matchMedia('(min-width: 761px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)');
+  const faces = Array.from(drum.children);
+  const last = faces.length - 1;
+  const set = () => sec.classList.toggle('is-drum', can.matches);
+
+  let ticking = false;
+  const turn = () => {
+    ticking = false;
+    if (!can.matches) return;
+    const r = sec.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const run = r.height - innerHeight;
+    const p = Math.min(1, Math.max(0, (60 - r.top) / run)) * (last + 0.6) - 0.3;
+    const i = Math.min(last, Math.max(0, Math.round(p)));
+    /* hold on the face, then swing: a steep ease about the half way */
+    const f = Math.min(0.5, Math.max(-0.5, p - i)) * 2;
+    const at = Math.min(last, Math.max(0, i + 0.5 * Math.sign(f) * Math.abs(f) ** 3.2));
+    drum.style.setProperty('--turn', at.toFixed(4));
+    faces.forEach((el, k) => el.style.setProperty('--shade', Math.min(0.72, Math.abs(k - at) * 0.46).toFixed(3)));
+  };
+  const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(turn); } };
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  can.addEventListener('change', () => { set(); ask(); });
+  set();
+  turn();
+})();
 
 /* ── the research slides ──────────────────────────────────
    Each slide pins (CSS) for three screens of scroll. This reads how
    far through it the reader is, sets the step, 1 to 3, moves the step
-   control, and hands the step to that slide's live 3D demo (demos.js,
-   loaded when the research section comes near). The step pills are
+   control, and drives that slide's live 3D demo (demos.js, loaded when
+   the research section comes near): the flyby by step, the quadruped's
+   trial continuously, so its timeline glides with the scroll. The step pills are
    buttons: pressing one scrolls to that part of the slide.
 
    A slide pins only on a wide screen without reduced motion, and only
    while its content fits the viewport under the bar; a short window
-   gets a compact layout first (CSS, max-height: 760px), and a slide
+   gets a compact layout first (CSS, max-height: 800px), and a slide
    that still does not fit is unpinned (.is-unpinned) rather than
    drawn over its neighbour. An unpinned slide shows every caption,
    and its demo plays its three states on its own while on screen;
@@ -59,21 +79,22 @@ lazy('[data-roll]', () => import('./roll.js?v=5f501276').then((m) => m.initRoll)
   const slides = Array.from(document.querySelectorAll('[data-slide]'));
   if (!slides.length) return;
   const wide = matchMedia('(min-width: 1001px) and (prefers-reduced-motion: no-preference)');
-  const NAV = 76;   /* --nav-h */
+  const NAV = 60;   /* --nav-h */
 
   /* ── the demos, stood up once, when the section is close ── */
   const demos = new Map();
   let loading = null;
-  const load = () => loading || (loading = import('./demos.js?v=5f501276').then((mod) => {
+  const load = () => loading || (loading = import('./demos.js?v=e56d761f').then((mod) => {
     for (const s of slides) {
       const canvas = s.querySelector('[data-demo]');
       if (!canvas) continue;
-      const hud = s.querySelector('.demo__panel');
+      const hud = s.querySelector('.demo');
       try {
         const demo = canvas.dataset.demo === 'flyby'
-          ? mod.initFlyby(canvas, { reducedMotion, hud })
-          : mod.initQuadruped(canvas, { reducedMotion });
+          ? mod.initFlyby(canvas, { reducedMotion, hud, aside: true })
+          : mod.initQuadruped(canvas, { reducedMotion, aside: true });
         demos.set(s, demo);
+        if (demo.state) demo.onFrame = (dt) => { playOn(s, demo, dt); hudFor(s, demo); };
       } catch (e) { /* no WebGL: the slide reads without its demo */ }
     }
     update();
@@ -101,21 +122,34 @@ lazy('[data-roll]', () => import('./roll.js?v=5f501276').then((m) => m.initRoll)
       hud.querySelector('[data-demo-status]').textContent = ph.status;
       hud.querySelector('[data-demo-detail]').textContent = ph.detail;
     }
-    s.querySelector('.demo__panel')?.style.setProperty('--p', p.toFixed(3));
+    s.querySelector('.demo__fill')?.style.setProperty('--p', p.toFixed(5));
   };
   const isOn = (s) => { const r = s.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-  /* the HUD follows the demo's eased progress, so it is polled on a
-     timer while a slide is visible rather than set once per step */
-  setInterval(() => { for (const [s, d] of demos) if (isOn(s)) hudFor(s, d); }, 120);
 
   const setDemo = (s, step) => demos.get(s)?.setStep(step);
+
+  /* The quadruped's trial is a timeline, so it runs as one. This maps
+     how far through the slide the reader is to how far through the
+     trial: the fault (0.40) falls where step 2 begins and the
+     correction (0.52) where step 3 does, on one smooth curve (monotone
+     cubic) that slows through the fault. */
+  const TRIAL = [0, 0.4, 0.52, 1], SLOPE = [1.2, 0.554, 0.576, 1.44];
+  const trialAt = (p) => {
+    const i = Math.min(2, Math.floor(p * 3)), u = p * 3 - i, v = 1 - u;
+    return TRIAL[i] * v * v * (1 + 2 * u) + TRIAL[i + 1] * u * u * (3 - 2 * u)
+      + (SLOPE[i] * u * v * v - SLOPE[i + 1] * u * u * v) / 3;
+  };
+  const stepAt = (p) => Math.min(3, Math.floor(p * 3) + 1);
 
   /* ── does each slide fit? ──────────────────────────────── */
   const fits = () => {
     for (const s of slides) {
-      const grid = s.querySelector('.slide__grid');
-      const room = innerHeight - NAV - 8;
-      s.classList.toggle('is-unpinned', !!grid && grid.getBoundingClientRect().height > room);
+      const text = s.querySelector('.slide__text');
+      /* measured as it is when pinned, with one caption showing */
+      s.classList.remove('is-unpinned');
+      if (wide.matches && !s.dataset.step) s.dataset.step = '1';
+      const room = innerHeight - NAV - 16;
+      s.classList.toggle('is-unpinned', !!text && text.getBoundingClientRect().height > room);
     }
   };
   const pinned = (s) => wide.matches && !s.classList.contains('is-unpinned');
@@ -142,9 +176,11 @@ lazy('[data-roll]', () => import('./roll.js?v=5f501276').then((m) => m.initRoll)
         continue;
       }
       const { p } = progress(s);
-      const step = Math.min(3, Math.floor(p * 3) + 1);
+      const step = stepAt(p);
       if (s.dataset.step !== String(step)) s.dataset.step = String(step);
-      setDemo(s, step);
+      const demo = demos.get(s);
+      if (demo?.setProgress) demo.setProgress(trialAt(p));
+      else setDemo(s, step);
       marks(s, step);
     }
   }
@@ -174,13 +210,25 @@ lazy('[data-roll]', () => import('./roll.js?v=5f501276').then((m) => m.initRoll)
     });
   }
 
-  /* ── not pinned: the demo plays itself ─────────────────── */
+  /* ── not pinned: the demo plays itself ───────────────────
+     The trial runs straight through, rests on its end, and starts
+     again; the flyby changes case every few seconds. */
+  const RUN_S = 12, REST_S = 2;
+  let ran = 0;
+  function playOn(s, demo, dt) {
+    if (reducedMotion || !dt || pinned(s) || held.has(s)) return;
+    ran = (ran + dt) % (RUN_S + REST_S);
+    const p = Math.min(1, ran / RUN_S);
+    demo.setProgress(trialAt(p));
+    marks(s, stepAt(p));
+  }
   const auto = new Map();
   setInterval(() => {
     for (const s of slides) {
       if (pinned(s) || !isOn(s)) continue;
       if (held.has(s)) continue;
       if (reducedMotion) { setDemo(s, 3); marks(s, 3); continue; }
+      if (demos.get(s)?.setProgress) continue;      /* playOn has it */
       const n = ((auto.get(s) || 0) % 3) + 1;
       auto.set(s, n);
       setDemo(s, n);
