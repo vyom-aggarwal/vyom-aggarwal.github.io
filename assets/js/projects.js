@@ -32,8 +32,8 @@ function startSim(slug, d) {
 
   const kind = canvas.dataset.sim;
   const load = kind === 'fault'
-    ? import('./demos.js?v=ce44c51a').then(({ initQuadruped }) => initQuadruped(canvas, { reducedMotion: reduced }))
-    : import('./flyby.js?v=ce44c51a').then(({ initFlyby }) => initFlyby(canvas, d, { reducedMotion: reduced }));
+    ? import('./demos.js?v=4eb74793').then(({ initQuadruped }) => initQuadruped(canvas, { reducedMotion: reduced }))
+    : import('./flyby.js?v=4eb74793').then(({ initFlyby }) => initFlyby(canvas, d, { reducedMotion: reduced }));
 
   load.then((rig) => {
     sims.set(slug, rig);

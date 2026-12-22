@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════ */
 .foot { padding-block: var(--section-y) var(--s-4); }
 .foot__title { font-size: var(--fs-h2); max-width: 17em; }
-.foot__mail { color: var(--accent); }
+.foot__mail { color: var(--accent); text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.14em; }
 .foot__mail:hover { color: var(--ink); }
 
 .foot__reach { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px; margin-top: var(--s-6); }
@@ -24,6 +24,6 @@
 
 .foot__word { margin-top: var(--s-8); font-family: var(--font-disp); text-transform: uppercase; color: var(--ink); font-size: 12vw; line-height: 0.78; white-space: nowrap; overflow: clip; }
 .foot__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px; margin-top: var(--s-5); font-size: var(--fs-sm); color: var(--ink-3); }
-.foot__top { color: var(--ink); font-weight: 600; }
+.foot__top { color: var(--ink); font-weight: 600; padding-block: 4px; }
 .foot__top:hover { color: var(--accent); }
 @media (max-width: 860px) { .foot__col { grid-column: 1 / -1; } .foot__built { display: none; } }

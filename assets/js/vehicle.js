@@ -21,7 +21,8 @@
    eats further into with distance, and smoke where it has burnt out.
 
    It draws only while on screen and in a visible tab. Under reduced
-   motion it is drawn once, still.
+   motion it is drawn once, still; without graphics hardware it is
+   redrawn only as the page scrolls.
    ═══════════════════════════════════════════════════════════ */
 
 const VS = `#version 300 es
@@ -348,21 +349,31 @@ function paintName(narrow) {
 }
 
 export async function initVehicle(canvas, { reducedMotion = false } = {}) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' });
+  const opts = { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' };
+  let gl = canvas.getContext('webgl2', { ...opts, failIfMajorPerformanceCaveat: true });
+  /* no graphics hardware: every pixel is worked out on the processor.
+     It still launches with the scroll, but at a coarse size, and it
+     does not turn by itself */
+  let soft = !gl;
+  if (soft) gl = canvas.getContext('webgl2', opts);
   if (!gl) throw new Error('no webgl2');
-  await document.fonts.load('100px Livery', 'VYOM');
+  const who = gl.getExtension('WEBGL_debug_renderer_info');
+  if (who && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(who.UNMASKED_RENDERER_WEBGL))) soft = true;
 
-  const sh = (type, src) => {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    return s;
-  };
+  /* the shader takes a good half second to compile. Asking whether it
+     worked would stop the page until it had, so the browser is left to
+     it in the background and asked only once it says it is done */
+  const later = gl.getExtension('KHR_parallel_shader_compile');
   const prog = gl.createProgram();
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  const shaders = [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].map(([type, src]) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s);
+    return s;
+  });
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  await document.fonts.load('100px Livery', 'VYOM');
+  while (later && !gl.isContextLost() && !gl.getProgramParameter(prog, later.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 40));
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(shaders.map((s) => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -383,7 +394,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
   let W = 0, H = 0, dpr = 1, R = 100, tilt = 0.12, narrow = null, name = null;
   const resize = () => {
     const r = canvas.getBoundingClientRect();
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = soft ? 0.5 : Math.min(devicePixelRatio || 1, 2);
     W = r.width; H = r.height;
     canvas.width = Math.max(1, Math.round(W * dpr));
     canvas.height = Math.max(1, Math.round(H * dpr));
@@ -408,8 +419,8 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
 
   /* ── motion ─────────────────────────────────────────────── */
   const REST = 0.18;                   /* rad/s, always turning a little */
-  let roll = reducedMotion ? 1.02 : 0.62, vel = REST, clock = 0, night = isNight();
-  let intro = reducedMotion || scrollY > 40 ? 1 : 0;
+  let roll = reducedMotion || soft ? 1.02 : 0.62, vel = REST, clock = 0, night = isNight();
+  let intro = reducedMotion || soft || scrollY > 40 ? 1 : 0;
   let launch = 0;                      /* 0 standing, 1 gone */
   const want = () => {
     const run = Math.max(1, hero.offsetHeight - innerHeight);
@@ -417,7 +428,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
   };
 
   let held = false, lastY = 0;
-  if (!reducedMotion) {
+  if (!reducedMotion && !soft) {
     canvas.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') { vel += 2.2; return; }
       held = true; lastY = e.clientY;
@@ -477,13 +488,19 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
     night += (isNight() - night) * (1 - Math.exp(-dt / 0.18));
     draw();
   };
-  const start = () => { if (!raf && seen && !document.hidden && !reducedMotion) { last = 0; raf = requestAnimationFrame(frame); } };
+  const start = () => { if (!raf && seen && !document.hidden && !reducedMotion && !soft) { last = 0; raf = requestAnimationFrame(frame); } };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
 
   new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? start() : stop(); }).observe(canvas);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-  if (reducedMotion) new MutationObserver(() => { night = isNight(); draw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  if (soft && !reducedMotion) {
+    let due = 0;
+    addEventListener('scroll', () => {
+      if (!due && seen) due = requestAnimationFrame(() => { due = 0; launch = want(); clock = launch * 2; draw(); });
+    }, { passive: true });
+  }
+  if (reducedMotion || soft) new MutationObserver(() => { night = isNight(); draw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   resize();
   draw();

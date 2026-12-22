@@ -37,8 +37,8 @@
    loops: each change of state renders a single settled frame.
    ═══════════════════════════════════════════════════════════ */
 
-import * as THREE from './three.module.min.js?v=ce44c51a';
-import { simulate, fromTargets } from './oberth.js?v=ce44c51a';
+import * as THREE from './three.module.min.js?v=4eb74793';
+import { simulate, fromTargets } from './oberth.js?v=4eb74793';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const clamp01 = (v) => clamp(v, 0, 1);
@@ -87,7 +87,7 @@ function stage(canvas, { fov, reducedMotion, aside }) {
   };
 
   /* the loop: wall-clock time, capped steps, off while unseen */
-  let raf = 0, last = 0, visible = true, render = () => {};
+  let raf = 0, last = 0, visible = true, ready = false, render = () => {};
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
@@ -95,19 +95,22 @@ function stage(canvas, { fov, reducedMotion, aside }) {
     render(dt, now / 1000);
   };
   const start = () => {
-    if (raf || !visible || document.hidden || reducedMotion) return;
+    if (raf || !ready || !visible || document.hidden || reducedMotion) return;
     last = 0;
     raf = requestAnimationFrame(frame);
   };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-  const once = () => render(0, 0);
+  const once = () => { if (ready) render(0, 0); };
+  /* the shaders compile in the background; the first frame waits for
+     them, so that scrolling never does */
+  const begin = () => renderer.compileAsync(scene, camera).catch(() => {}).then(() => { ready = true; once(); start(); });
 
   new ResizeObserver(() => { resize(); if (!raf) once(); }).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }, { rootMargin: '120px' }).observe(canvas);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
   return {
-    renderer, scene, camera, lean, start, stop, once,
+    renderer, scene, camera, lean, start, stop, once, begin,
     set render(fn) { render = fn; },
     set onResize(fn) { onResize = fn; resize(); },
   };
@@ -551,8 +554,7 @@ export function initQuadruped(canvas, { reducedMotion = false, aside = false } =
   };
 
   walk(0, 6);
-  S.once();
-  S.start();
+  S.begin();
 
   return {
     state,
@@ -797,8 +799,7 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = f
   };
 
   readout();
-  S.once();
-  S.start();
+  S.begin();
 
   return {
     runs,

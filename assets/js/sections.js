@@ -83,7 +83,7 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
   /* ── the demos, stood up once, when the section is close ── */
   const demos = new Map();
   let loading = null;
-  const load = () => loading || (loading = import('./demos.js?v=ce44c51a').then((mod) => {
+  const load = () => loading || (loading = import('./demos.js?v=4eb74793').then((mod) => {
     for (const s of slides) {
       const canvas = s.querySelector('[data-demo]');
       if (!canvas) continue;
