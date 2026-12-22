@@ -80,7 +80,7 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
   const load = () => {
     if (loading) return;
     loading = true;
-    Promise.all([import('./demos.js?v=ad2c9d3e'), import('./flyby.js?v=ad2c9d3e')]).then(([mod, scale]) => {
+    Promise.all([import('./demos.js?v=bcc9c4f5'), import('./flyby.js?v=bcc9c4f5')]).then(([mod, scale]) => {
       for (const s of slides) {
         const canvas = s.querySelector('[data-demo]');
         if (!canvas) continue;

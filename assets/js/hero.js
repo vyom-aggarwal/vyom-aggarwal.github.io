@@ -92,7 +92,7 @@ const toggleTheme = (() => {
   /* after first paint, but soon: it is what the page opens on. A
      timer, not a frame: a background tab holds frames back */
   setTimeout(() => {
-    import('./vehicle.js?v=ad2c9d3e')
+    import('./vehicle.js?v=bcc9c4f5')
       .then(({ initVehicle }) => initVehicle(canvas, { reducedMotion }))
       .catch(() => { root.classList.add('no-gl'); /* the flat one shows */ });
   }, 60);
@@ -111,7 +111,7 @@ const toggleTheme = (() => {
 })();
 
 /* ── live local time and the copy button (clock.js) ──────── */
-import('./clock.js?v=ad2c9d3e').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
+import('./clock.js?v=bcc9c4f5').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
 
 /* ── the command menu ──────────────────────────────────────
    ⌘K / Ctrl K anywhere. Every command is something already on the
