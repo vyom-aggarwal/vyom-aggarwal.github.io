@@ -331,7 +331,7 @@ void main(){
 }`;
 
 /* the name, white on black, as a tile that repeats round the body.
-   Wide screens carry it on one line; narrow ones on two. */
+   It runs on one line, and on two only on a phone. */
 function paintName(narrow) {
   const c = document.createElement('canvas');
   const x = c.getContext('2d');
@@ -406,7 +406,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
     canvas.width = Math.max(1, Math.round(W * dpr));
     canvas.height = Math.max(1, Math.round(H * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
-    const n = W < 760;
+    const n = W < 480;                 /* a phone: the name goes on two lines */
     if (n !== narrow) {
       narrow = n;
       name = paintName(n);
@@ -425,7 +425,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
     const across = W * (beside ? 0.5 : 1);
     R = Math.min((W * (narrow ? 0.84 : 0.88)) / (2 * name.half), H * (narrow ? 0.3 : 0.29));
     R = Math.max(R * 0.9, Math.min(R, (band - across * 0.05) / 2));
-    tilt = Math.min(narrow ? 0.2 : 0.115, Math.max(0.05, (band - 2 * R) / across));
+    tilt = Math.min(narrow ? 0.2 : beside ? 0.115 : 0.15, Math.max(0.05, (band - 2 * R) / across));
     mid = Math.max(H / 2, beside ? 56 + R + (W * tilt) / 2 : 0);
   };
 

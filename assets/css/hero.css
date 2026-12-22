@@ -59,8 +59,11 @@ html:not(.js) .hero__vehicle, .no-gl .hero__vehicle { display: none; }
 @media (max-height: 800px) and (min-width: 861px) {
   .hero__title { font-size: clamp(2.5rem, 10.4vh, 5.4rem); }
 }
+@media (min-width: 861px) and (max-width: 1200px) {
+  .hero__title { font-size: min(10.4vh, 0.9rem + 5.2vw); }   /* two lines, not three */
+}
 @media (max-height: 720px) and (min-width: 861px) {
-  .hero__title { font-size: clamp(2.5rem, 9vh, 4.6rem); }
+  .hero__title { font-size: clamp(2.5rem, min(9vh, 0.3rem + 5vw), 4.6rem); }
   .hero__facts { padding-top: 14px; }
   .hero__foot { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); padding-bottom: 22px; }
   .hero__sub { font-size: 1.0625rem; }
