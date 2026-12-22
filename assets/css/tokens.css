@@ -1,216 +1,171 @@
 /* ═══════════════════════════════════════════════════════════
-   TOKENS — v4 "paper & charcoal"
+   TOKENS — v5 "livery"
 
-   Two themes, one system. Dark is the default: warm charcoal
-   with cream ink. Light is the same page on warm paper. The theme
-   lives on <html data-theme>, set before first paint by the inline
-   script in <head>, so there is never a flash of the wrong one.
-   The contact band is deep navy in both themes (.band), and the
-   simulation screens stay dark in both (.instrument).
+   The page is painted like a launch vehicle: flat sky, white paint,
+   black blocks. Two themes, one system: day (the default) and night.
+   The theme lives on <html data-theme>, "light" for day and "dark"
+   for night, set before first paint by the inline script in <head>.
 
-   Every colour, size, radius and duration downstream reads from
-   here. Nothing else hardcodes a value.
+   Orange is never decoration. It means a fault, a burn, or
+   something live. Blue is the sky, the links and the coast.
 
-   Contrast measured, not estimated (WCAG 2.1 relative luminance):
+   Surfaces that keep their own colours in both themes re-scope the
+   same tokens: .on-sky, .on-black and .instrument.
 
-     dark                bg     surface  raised
-       ink              15.39   14.33    13.14
-       ink-2             9.11    8.47     7.77
-       ink-3             5.52    5.14     4.71
-       accent            6.76    6.29     5.77
-       burn              7.70    7.17     6.57
-       btn-ink on btn   15.39            accent-ink on accent 6.76
-
-     light               bg     surface  raised
-       ink              13.30   14.11    12.05
-       ink-2             7.40    7.85     6.70
-       ink-3             5.39    5.72     4.89
-       accent            5.85    6.21     5.30
-       burn              5.18    5.49     4.69
-       btn-ink on btn   13.30            accent-ink on accent 6.58
-
-     navy band (both)    navy   navy-2
-       ink              14.89   13.40
-       ink-2             8.81    7.93
-       ink-3             5.34    4.80
-       accent            6.54    5.89
-
-   --ok (the green "available" dot) and --ghost are decorative:
-   they never carry text.
+   Contrast measured (WCAG 2.1):
+     day        bg     surface raised     on-sky
+       ink     17.78   19.46   16.05       10.26
+       ink-2   10.23   11.20    9.24        7.89
+       ink-3    5.88    6.43    5.30        7.89
+       accent   6.90    7.55    6.23        6.07
+       burn     5.48    6.00    4.95
+     night
+       ink     17.63   16.37   14.55       12.07
+       ink-2   10.92   10.14    9.01        7.47
+       ink-3    6.76    6.27    5.58        4.62
+       accent  10.19    9.46    8.41        6.98
+     on-black (both)
+       ink 18.20  ink-2 10.58  ink-3 6.72  accent 9.46  limb 6.98
    ═══════════════════════════════════════════════════════════ */
 
-:root,
+:root {
+  color-scheme: light;
+
+  --sky:       #8FC1F2;
+  --sky-low:   #B9DAF8;   /* toward the horizon */
+  --bg:        #F2F5F8;   /* white paint */
+  --surface:   #FFFFFF;
+  --raised:    #E4EAF0;
+  --block:     #0B0D10;   /* a painted block, and what is written on it */
+  --on-block:  #F2F5F8;
+
+  --ink:       #0B0D10;
+  --ink-2:     #333C46;
+  --ink-3:     #54606C;
+  --ghost:     #D3DBE3;   /* unfilled display ink, decorative */
+
+  --accent:      #1546CC;
+  --accent-ink:  #FFFFFF;
+  --accent-soft: rgb(21 70 204 / 0.09);
+  --burn:        #B23A08;
+
+  --hair:   rgb(11 13 16 / 0.12);
+  --hair-2: rgb(11 13 16 / 0.26);
+
+  --btn-bg:  #0B0D10;
+  --btn-ink: #F2F5F8;
+  --scrim:   rgb(11 13 16 / 0.55);
+}
+
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg:        #181714;
-  --surface:   #1F1E1A;   /* panels */
-  --raised:    #272521;   /* cards inside panels, inputs */
+  --sky:       #152A6E;
+  --sky-low:   #1F3C92;
+  --bg:        #0A0E16;
+  --surface:   #111723;
+  --raised:    #1A2231;
+  --block:     #F1F5F9;
+  --on-block:  #0A0E16;
 
-  --ink:       #F3EDE3;   /* headings and display type */
-  --ink-2:     #BFB8AC;   /* body copy */
-  --ink-3:     #958E82;   /* meta, labels */
-  --ghost:     rgb(243 237 227 / 0.16);   /* unfilled display ink, decorative */
+  --ink:       #F1F5F9;
+  --ink-2:     #B9C4D0;
+  --ink-3:     #8E9AA9;
+  --ghost:     #232C3C;
 
-  --accent:      #8099FF;
-  --accent-ink:  #181714;
-  --accent-soft: rgb(128 153 255 / 0.13);
-  --accent-line: rgb(128 153 255 / 0.45);
-  --burn:        #FF8A57;   /* the one warm hue: faults, burns, live dots */
-  --ok:          #5FD08A;   /* the "available" dot, and nothing else */
+  --accent:      #8FC1F2;
+  --accent-ink:  #0A0E16;
+  --accent-soft: rgb(143 193 242 / 0.12);
+  --burn:        #FF8A57;
 
-  --hair:   rgb(243 237 227 / 0.08);
-  --hair-2: rgb(243 237 227 / 0.15);
-  --grid:   rgb(243 237 227 / 0.035);
+  --hair:   rgb(241 245 249 / 0.12);
+  --hair-2: rgb(241 245 249 / 0.26);
 
-  --btn-bg:  #F3EDE3;
-  --btn-ink: #181714;
-
-  --terrain-ink: #F3EDE3;
-  --terrain-acc: #8099FF;
-  --terrain-strength: 0.6;
-
-  --nav-bg: rgb(31 30 26 / 0.62);
-  --nav-solid: rgb(31 30 26 / 0.9);
-  --scrim:  rgb(10 9 8 / 0.7);
-  --shadow: 0 40px 120px -40px rgb(0 0 0 / 0.85);
-  --lift:   0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --btn-bg:  #F1F5F9;
+  --btn-ink: #0A0E16;
+  --scrim:   rgb(2 4 8 / 0.7);
 }
 
-:root[data-theme='light'] {
-  color-scheme: light;
-
-  --bg:        #F6F1EA;
-  --surface:   #FBF8F3;
-  --raised:    #EDE6DA;
-
-  --ink:       #22282A;
-  --ink-2:     #4A4F50;
-  --ink-3:     #62635E;
-  --ghost:     rgb(34 40 42 / 0.16);
-
-  --accent:      #2D4ED8;
-  --accent-ink:  #FFFFFF;
-  --accent-soft: rgb(45 78 216 / 0.08);
-  --accent-line: rgb(45 78 216 / 0.4);
-  --burn:        #B23F0F;
-  --ok:          #2E9E5B;
-
-  --hair:   rgb(34 40 42 / 0.10);
-  --hair-2: rgb(34 40 42 / 0.18);
-  --grid:   rgb(34 40 42 / 0.045);
-
-  --btn-bg:  #22282A;
-  --btn-ink: #F6F1EA;
-
-  --terrain-ink: #22282A;
-  --terrain-acc: #2D4ED8;
-  --terrain-strength: 0.75;
-
-  --nav-bg: rgb(251 248 243 / 0.7);
-  --nav-solid: rgb(251 248 243 / 0.92);
-  --scrim:  rgb(34 40 42 / 0.4);
-  --shadow: 0 40px 120px -40px rgb(34 40 42 / 0.35);
-  --lift:   0 1px 0 rgb(255 255 255 / 0.6) inset, 0 18px 40px -26px rgb(34 40 42 / 0.28);
+/* ── flat sky ────────────────────────────────────────────── */
+.on-sky {
+  background-color: var(--sky);
+  --ink-2: #1C2835; --ink-3: #1C2835;
+  --accent: #0F2F8F; --accent-ink: #FFFFFF;
+  color: var(--ink-2);
+}
+:root[data-theme='dark'] .on-sky {
+  --ink-2: #C9D4E6; --ink-3: #C9D4E6;
+  --accent: #8FC1F2; --accent-ink: #0A0E16;
 }
 
-/* ── the contact band: deep navy in both themes ──────────── */
-.band {
-  --bg:        #111A2E;
-  --surface:   #172238;
-  --raised:    #1D2A44;
-  --ink:       #F3EDE3;
-  --ink-2:     #BFB8AC;
-  --ink-3:     #958E82;
-  --ghost:     rgb(243 237 227 / 0.16);
-  --accent:      #8099FF;
-  --accent-ink:  #111A2E;
-  --accent-soft: rgb(128 153 255 / 0.14);
-  --accent-line: rgb(128 153 255 / 0.45);
-  --ok:          #5FD08A;
-  --hair:   rgb(243 237 227 / 0.09);
-  --hair-2: rgb(243 237 227 / 0.16);
-  --btn-bg:  #F3EDE3;
-  --btn-ink: #111A2E;
-  --lift:   0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.6);
+/* ── black in both themes ────────────────────────────────── */
+.on-black, .instrument {
   color-scheme: dark;
+  --bg:        #07090C;
+  --surface:   #10141A;
+  --raised:    #1A2029;
+  --block:     #F1F5F9;
+  --on-block:  #07090C;
+  --ink:       #F1F5F9;
+  --ink-2:     #B4BEC9;
+  --ink-3:     #8C97A4;
+  --ghost:     #1F262F;
+  --accent:      #7DB7F5;
+  --accent-ink:  #07090C;
+  --accent-soft: rgb(125 183 245 / 0.14);
+  --burn:        #FF6A2B;
+  --hair:   rgb(241 245 249 / 0.13);
+  --hair-2: rgb(241 245 249 / 0.28);
+  --btn-bg:  #F1F5F9;
+  --btn-ink: #07090C;
   color: var(--ink-2);
   background-color: var(--bg);
 }
 
-/* ── instrument surfaces ─────────────────────────────────────
-   Always dark. --signal, --limb, --ink, --ink-2, --ink-3 and --hair-2
-   are read by flyby.js from its canvas, so they are scoped here.
-   Orange means burn or fault, blue means coast or healthy. */
+/* ── the simulations' colours, read by demos.js and flyby.js from
+   their canvases: --signal is coast and healthy, --limb is burn and
+   fault, --paint is the white of the vehicle ───────────────── */
 .instrument {
-  --inst-bg:  #08090B;
-  --signal:   #5B7CFF;   /* coast, healthy, working state */
-  --limb:     #FF7A45;   /* burn, fault: the warm hue */
-  --ink:      #E8EBEE;
-  --ink-2:    #A3ACB6;
-  --ink-3:    #8C95A1;
-  --hair:     rgb(255 255 255 / 0.08);
-  --hair-2:   rgb(255 255 255 / 0.14);
-  --grid:     rgb(255 255 255 / 0.04);
-  --hud-bg:   rgb(8 9 11 / 0.8);
-  color: var(--ink-2);
-  background-color: var(--inst-bg);
+  --inst-bg: #07090C;
+  --paint:   #F1F5F9;
 }
-:root { --signal: #5B7CFF; --limb: #FF7A45; }
+:root { --signal: #7DB7F5; --limb: #FF6A2B; }
 
 :root {
-  /* ── type ─────────────────────────────────────────────── */
-  --font-sans:  'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono:  'Geist Mono', 'Geist Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
+  /* ── type: Livery for display, Geist for everything read ── */
+  --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-disp: 'Livery', 'Livery Fallback', 'Geist', sans-serif;
 
-  --fs-micro: 0.72rem;     /* 11.5px mono labels */
-  --fs-mono:  0.78rem;
-  --fs-sm:    clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
-  --fs-body:  clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --fs-lede:  clamp(1.2rem, 1.08rem + 0.55vw, 1.55rem);
-  --fs-h3:    clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
-  --fs-h2:    clamp(2.75rem, 1.6rem + 4.2vw, 6rem);
-  --fs-hero:  clamp(3.4rem, 0.9rem + 9.4vw, 11.5rem);
-  --fs-stat:  clamp(3rem, 1.8rem + 4.6vw, 7rem);
-  --fs-mani:  clamp(2.4rem, 1rem + 6.4vw, 8rem);
+  --fs-xs:   0.8125rem;
+  --fs-sm:   clamp(0.9rem, 0.88rem + 0.1vw, 0.9688rem);
+  --fs-body: clamp(1rem, 0.97rem + 0.18vw, 1.125rem);
+  --fs-lede: clamp(1.25rem, 1.05rem + 0.9vw, 1.9rem);
+  --fs-h3:   clamp(1.6rem, 1.2rem + 1.5vw, 2.6rem);
+  --fs-h2:   clamp(2.5rem, 1.1rem + 5.6vw, 6.75rem);
 
-  --lh-tight: 1.02;
-  --lh-snug:  1.15;
-  --lh-body:  1.6;
-  --track-display: -0.055em;   /* Geist at display sizes */
-  --track-serif:   -0.02em;    /* Instrument Serif needs far less */
-  --track-tight:   -0.035em;
-  --track-mono:     0.02em;
-  --track-label:    0.08em;    /* uppercase mono labels */
-  --measure: 64ch;
+  --lh-disp: 0.86;         /* Livery has no descenders to clear */
+  --lh-body: 1.6;
+  --measure: 66ch;
 
   /* ── space ────────────────────────────────────────────── */
   --s-1: 4px;  --s-2: 8px;  --s-3: 16px; --s-4: 24px;
   --s-5: 32px; --s-6: 48px; --s-7: 64px; --s-8: 96px; --s-9: 144px;
 
-  /* ── layout: a strict 12-column grid ──────────────────── */
-  --max: 1360px;
-  --gutter: clamp(18px, 3vw, 40px);
-  --col-gap: clamp(12px, 1.6vw, 24px);
-  --nav-h: 76px;           /* the floating bar plus its offset */
-  --section-y: clamp(96px, 12vw, 200px);
+  --max: 1640px;
+  --gutter: clamp(18px, 3.2vw, 56px);
+  --col-gap: clamp(16px, 2vw, 32px);
+  --nav-h: 60px;
+  --section-y: clamp(88px, 10vw, 176px);
 
-  /* ── shape ────────────────────────────────────────────── */
-  --r-sm: 10px;
-  --r: 16px;
-  --r-lg: 24px;
-  --r-pill: 999px;
+  --r-sm: 6px;
+  --r: 10px;               /* the corner Livery's letters have */
 
   /* ── motion ───────────────────────────────────────────── */
-  --ease: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
-  --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
-  --dur-fast: 0.18s;
-  --dur: 0.36s;
-  --dur-slow: 0.7s;
+  --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --dur-fast: 0.16s;
+  --dur: 0.32s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0.01ms; --dur: 0.01ms; --dur-slow: 0.01ms; }
+  :root { --dur-fast: 0.01ms; --dur: 0.01ms; }
 }

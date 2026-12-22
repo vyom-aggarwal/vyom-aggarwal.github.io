@@ -1,304 +1,263 @@
 /* ═══════════════════════════════════════════════════════════
-   SECTIONS — the section frame, about, research (the pinned
-   slides and their demo panels), method, and the experience
-   layout. The panels inside sections live in panels.css; the
-   contact band in footer.css.
+   SECTIONS — about, research, method, work, education, awards.
    ═══════════════════════════════════════════════════════════ */
 
-.sec { padding: var(--section-y) 0; }
-.sec + .sec { border-top: 1px solid var(--hair); }
+.sec { padding-block: var(--section-y); }
+.sec__title { font-size: var(--fs-h2); }
 
-.sec__head {
-  display: flex; justify-content: space-between; align-items: center; gap: var(--s-3);
-  margin-bottom: clamp(40px, 5vw, 80px);
-  color: var(--ink);
-}
-.sec__no { display: inline-flex; align-items: center; gap: 12px; }
-.sec__head .dim { text-align: right; }
-@media (max-width: 640px) { .sec__head > .dim { display: none; } }
-
-.sec__intro { display: grid; gap: var(--s-4); margin-bottom: clamp(48px, 6vw, 96px); }
-.sec__intro--center { justify-items: center; text-align: center; }
-.sec__title {
-  font-family: var(--font-serif); font-weight: 400;
-  font-size: var(--fs-h2); line-height: 0.98;
-  letter-spacing: var(--track-serif); max-width: 15ch;
-}
-.sec__title em { font-style: italic; color: var(--accent); }
-.sec__lede { font-size: var(--fs-lede); color: var(--ink-2); max-width: 40ch; line-height: 1.4; letter-spacing: -0.012em; }
-
-/* ═══ 01 · manifesto ═════════════════════════════════════ */
-.mani {
-  position: relative;
-  display: flex; flex-direction: column;
-  font-family: var(--font-serif); font-weight: 400;
-  /* sized off the viewport so the longest line plus its indent fits */
-  font-size: var(--fs-mani); line-height: 0.96;
-  letter-spacing: var(--track-serif);
-}
+/* ═══ about ══════════════════════════════════════════════════
+   Three lines, each set to the full width of the column. The divisor
+   is the line's own set width in Livery, from tools/livery.py. */
+.mani { container-type: inline-size; margin: 0; }
 .mani__line {
-  display: block; width: max-content; max-width: 100%;
-  white-space: nowrap;
-  padding-bottom: 0.06em;
-  color: var(--ink);
+  display: block; width: max-content; white-space: nowrap;
+  font-family: var(--font-disp); font-weight: 400; text-transform: uppercase; letter-spacing: 0;
+  font-size: calc(100cqw / var(--w)); line-height: 0.755; padding-top: 0.055em;
+  margin-left: -0.022em;
+  background: linear-gradient(90deg, var(--ink) var(--fill, 100%), var(--ghost) var(--fill, 100%));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.mani__line em { font-style: italic; }
-/* As each line crosses the middle of the viewport its ink runs left
-   to right (hero.js sets --fill). The unread part is the same type in
-   a faint ink, so the line is always legible. */
-@media (prefers-reduced-motion: no-preference) {
-  .js .mani__line {
-    color: transparent;
-    background: linear-gradient(90deg, var(--ink) var(--fill, 0%), var(--ghost) var(--fill, 0%));
-    -webkit-background-clip: text; background-clip: text;
-  }
-}
-.mani__line--in { margin-left: 10%; }
-.mani__line--in2 { margin-left: 20%; }
-@media (max-width: 800px) {
-  .mani__line--in { margin-left: 5%; }
-  .mani__line--in2 { margin-left: 10%; }
-}
+@media (forced-colors: active) { .mani__line { color: CanvasText; background: none; } }
 
-.about {
-  margin-top: clamp(64px, 8vw, 128px);
-  align-items: start;
+.about { margin-top: var(--s-8); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-7) var(--col-gap); }
+.about__lead {
+  grid-column: 1 / span 9; color: var(--ink-2);
+  font-size: clamp(1.4rem, 1rem + 1.75vw, 2.75rem); line-height: 1.24; letter-spacing: -0.028em;
 }
-.about__text { grid-column: 1 / span 6; }
-.about__side { grid-column: 8 / span 5; display: grid; gap: var(--col-gap); }
-.about__lead { font-size: var(--fs-lede); line-height: 1.42; letter-spacing: -0.012em; color: var(--ink-2); }
-.about__lead b { color: var(--ink); font-weight: 400; }
-.about__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--col-gap); margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--hair); }
-.about__cols p { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.7; }
-.about__cols em { font-family: var(--font-serif); font-style: italic; font-size: 1.12em; color: var(--accent); }
+.about__lead b { font-weight: 600; }
+.about__p { grid-column: span 4; }
+.about__p em { font-weight: 600; color: var(--ink); }
+.about .spec { grid-column: span 4; margin-top: -10px; }
+
+.stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: var(--s-4); }
+.stats__n { font-family: var(--font-disp); font-size: clamp(4rem, 1rem + 11vw, 13rem); line-height: 0.8; color: var(--ink); margin-left: -0.022em; }
+.stats__k { margin-top: 14px; font-weight: 500; color: var(--ink-3); }
+
 @media (max-width: 1000px) {
-  .about__text, .about__side { grid-column: 1 / -1; }
+  .about__lead, .about__p, .about .spec { grid-column: 1 / -1; }
+  .about { gap: var(--s-5); margin-top: var(--s-6); }
+  .stats { grid-template-columns: repeat(2, auto); justify-content: start; gap: var(--s-5) 18vw; }
+  .stats__n { font-size: clamp(4rem, 21vw, 9rem); }
 }
-@media (max-width: 640px) { .about__cols { grid-template-columns: 1fr; } }
 
-/* ═══ 02 · research: pinned slides ═══════════════════════════
-   Each project pins for three screens of scroll. The demo plays its
-   three states and the step control follows. Without JS, on a narrow
-   screen, under reduced motion, or when sections.js finds the slide
-   taller than the window (.is-unpinned), nothing pins: every caption
-   shows and the demo plays on its own. */
-.sec--research { padding-bottom: var(--s-6); }
+/* ═══ research ═══════════════════════════════════════════════ */
+.sec--research { padding-bottom: 0; }
+.sec__intro { display: grid; gap: var(--s-5) var(--col-gap); grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+.sec__intro .sec__title { grid-column: 1 / span 9; }
+.sec__lede { grid-column: 10 / span 3; }
+@media (max-width: 1000px) { .sec__intro > * { grid-column: 1 / -1 !important; } }
+
+/* Each project pins for three screens of scroll with its scene filling
+   the whole window behind the words. It does not pin on a narrow
+   screen, under reduced motion, or when sections.js finds it does not
+   fit; then the scene is a block of its own and every caption shows. */
 .slide { position: relative; }
-.slide + .slide { border-top: 1px solid var(--hair); }
-.slide__pin { padding: clamp(40px, 5vw, 72px) 0; }
-.slide__grid {
-  display: grid; gap: var(--s-5) var(--col-gap);
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: stretch;
-}
-.slide__text { grid-column: 1 / span 5; display: flex; flex-direction: column; padding-right: clamp(0px, 2vw, 32px); }
+.slide__pin { position: relative; padding-block: var(--s-7); }
+.slide__text { display: flex; flex-direction: column; align-items: flex-start; }
+.slide__meta { color: var(--ink-3); font-size: var(--fs-sm); }
+.slide__meta span { display: block; }
+.slide__title { margin-top: 14px; font-size: clamp(2.6rem, 1.3rem + 3.2vw, 5rem); }
+.slide__line { margin-top: 18px; color: var(--ink); font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem); line-height: 1.45; letter-spacing: -0.012em; }
+.slide__state { margin-top: 12px; color: var(--ink-3); font-size: var(--fs-sm); display: flex; gap: 10px; align-items: baseline; }
+.slide__text .btn { margin-top: var(--s-4); }
 
-@media (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
-  .js .slide { height: 300vh; }
-  .js .slide__pin {
-    position: sticky; top: var(--nav-h);
-    height: calc(100vh - var(--nav-h));
-    display: flex; align-items: center;
-    padding: 0;
-  }
-  .js .slide__pin > .wrap { width: 100%; }
-  /* too tall for this window, even compact: read it as a page */
-  .js .slide.is-unpinned { height: auto; }
-  .js .slide.is-unpinned .slide__pin { position: static; height: auto; display: block; padding: clamp(40px, 5vw, 72px) 0; }
-}
-
-.slide__count {
-  display: flex; align-items: baseline; gap: 0.08em;
-  font-family: var(--font-serif); font-size: var(--fs-stat); line-height: 0.85;
-  letter-spacing: var(--track-serif); color: var(--ink);
-  margin-bottom: auto; padding-bottom: var(--s-5);
-}
-.ghost { font-style: italic; color: var(--ink-3); font-size: 0.42em; }
-.slide__meta {
-  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px var(--s-3);
-  color: var(--ink);
-}
-.slide__title {
-  margin-top: 12px;
-  font-size: var(--fs-h3); line-height: 1.04; font-weight: 500;
-  letter-spacing: var(--track-tight);
-}
-.slide__line { margin-top: 12px; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
-.slide__state { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--ink-3); }
-.slide__text .btn { align-self: flex-start; margin-top: var(--s-4); }
-
-/* the three steps: a pill segmented control. The thumb slides to the
-   current step (--step, set by sections.js). */
-.tabs {
-  position: relative;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: var(--s-5); padding: 4px;
-  border: 1px solid var(--hair-2); border-radius: var(--r-pill);
-  background: var(--surface);
-}
+/* the three steps: a course of three blocks, the current one painted */
+.tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: var(--s-5); background: var(--raised); }
 .tabs__thumb {
-  position: absolute; top: 4px; bottom: 4px; left: 4px;
-  width: calc((100% - 8px) / 3);
-  border-radius: var(--r-pill);
-  background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line);
+  position: absolute; inset: 0 auto 0 0; width: calc(100% / 3);
+  background: var(--block);
   transform: translateX(calc((var(--step, 1) - 1) * 100%));
-  transition: transform var(--dur-slow) var(--spring);
+  transition: transform var(--dur) var(--ease);
 }
 .slide:not([data-step]) .tabs:not([style*='--step']) .tabs__thumb { opacity: 0; }
 .tabs__tab {
-  position: relative; z-index: 1;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 40px; padding: 0 10px; border-radius: var(--r-pill);
-  color: var(--ink-3); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap;
-  transition: color var(--dur) var(--ease);
+  position: relative; min-height: 46px; padding: 0 10px;
+  color: var(--ink-2); font-size: var(--fs-sm); font-weight: 600; letter-spacing: -0.01em;
+  transition: color var(--dur-fast) linear;
 }
-.tabs__tab .mono { font-size: 0.64rem; color: inherit; }
 .tabs__tab:hover { color: var(--ink); }
-.tabs__tab[aria-pressed='true'] { color: var(--ink); }
-.tabs__tab[aria-pressed='true'] .mono { color: var(--accent); }
-html:not(.js) .tabs { display: none; }
+.tabs__tab[aria-pressed='true'] { color: var(--on-block); }
 
-.tabs__say { position: relative; margin-top: 16px; min-height: 5.2em; }
+.tabs__say { display: grid; width: 100%; margin-top: 16px; }
 .tabs__say p { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; }
 .slide[data-step] .tabs__say p {
-  position: absolute; inset: 0 0 auto;
-  opacity: 0; transform: translateY(6px);
-  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  grid-area: 1 / 1; opacity: 0;
+  transition: opacity var(--dur) var(--ease);
 }
 .slide[data-step='1'] .tabs__say [data-say='1'],
 .slide[data-step='2'] .tabs__say [data-say='2'],
-.slide[data-step='3'] .tabs__say [data-say='3'] { opacity: 1; transform: none; }
+.slide[data-step='3'] .tabs__say [data-say='3'] { opacity: 1; }
 .slide:not([data-step]) .tabs__say p + p { margin-top: 10px; }
 
-/* the demo: a live 3D scene on an instrument screen, in a rounded
-   panel with its registration ticks */
-.demo { grid-column: 6 / span 7; min-width: 0; display: flex; flex-direction: column; }
-.demo__panel {
-  position: relative; flex: 1; min-height: 420px;
-  border: 1px solid var(--hair-2); border-radius: var(--r-lg);
-  overflow: hidden;   /* the panel is not an ancestor of the sticky pin */
-  box-shadow: var(--lift);
-}
-.demo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.demo__bar {
-  position: absolute; left: 0; right: 0; top: 0; z-index: 2;
-  display: flex; justify-content: space-between; gap: var(--s-3);
-  padding: 16px 20px; color: var(--ink-3);
-  pointer-events: none;
-}
-.demo__live { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
-.demo__live .dot--live { background: var(--limb); }
-.demo__live .dot--live::after { border-color: var(--limb); }
+.demo { position: relative; min-width: 0; margin-top: var(--s-5); }
+.demo__panel { position: relative; aspect-ratio: 4 / 3; margin-inline: calc(-1 * var(--gutter)); overflow: hidden; }
+.demo__canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .demo__hud {
-  position: absolute; left: 18px; bottom: 48px; z-index: 2;
-  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
-  padding: 8px 14px; border-radius: var(--r-pill);
-  background: var(--hud-bg); border: 1px solid var(--hair-2);
-  color: var(--ink-3); pointer-events: none;
-  font-variant-numeric: tabular-nums;
+  position: absolute; left: 0; top: 14px;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px;
+  color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
 }
-.demo__hud b { color: var(--ink); font-weight: 500; }
-.demo__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); transition: background-color var(--dur) var(--ease); }
+.demo__hud b { color: var(--ink); font-weight: 600; }
+.demo__dot { align-self: center; width: 10px; height: 10px; border-radius: 50%; background: var(--signal); transition: background-color var(--dur) linear; }
 .demo__hud[data-tone='bad'] .demo__dot { background: var(--limb); }
 .demo__hud[data-tone='warn'] .demo__dot { background: var(--ink); }
 .demo__track {
-  position: absolute; left: 20px; right: 20px; bottom: 16px; z-index: 2;
-  display: flex; justify-content: space-between; color: var(--ink-3);
-  padding-top: 8px; border-top: 1px solid var(--hair-2);
-  font-size: 0.62rem; pointer-events: none;
+  position: relative; margin-top: 14px;
+  display: flex; justify-content: space-between; padding-top: 14px;
+  color: var(--ink-3); font-size: var(--fs-xs);
 }
-.demo__fault { position: absolute; left: 40%; top: 8px; transform: translateX(-50%); color: var(--limb); }
-.demo__fault::before { content: ''; position: absolute; left: 50%; top: -12px; width: 1px; height: 8px; background: var(--limb); }
-.demo__fill { position: absolute; left: 0; top: -1px; height: 1px; width: 100%; background: var(--signal); transform-origin: left; transform: scaleX(var(--p, 0)); }
-.demo__key {
-  position: absolute; right: 20px; bottom: 16px; z-index: 2;
-  display: flex; gap: 14px; color: var(--ink-3); pointer-events: none;
-}
+.demo__track::before, .demo__fill { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 5px; background: var(--raised); }
+.demo__fill { background: var(--signal); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.demo__fault { position: absolute; left: 40%; color: var(--limb); padding-left: 8px; }
+.demo__fault::before { content: ''; position: absolute; left: 0; top: -14px; width: 3px; height: 30px; background: var(--limb); }
+.demo__key { margin-top: 14px; display: flex; gap: 20px; font-size: var(--fs-sm); color: var(--ink-2); }
 .demo__k { display: inline-flex; align-items: center; gap: 8px; }
-.demo__k::before { content: ''; width: 16px; height: 0; border-top: 2px solid var(--signal); }
-.demo__k--burn::before { border-top: 3px solid var(--limb); }
-.demo--flyby .demo__hud { bottom: 16px; }
-.demo__cap { margin-top: 12px; padding-inline: 4px; font-size: var(--fs-mono); line-height: 1.6; color: var(--ink-3); max-width: 76ch; }
+.demo__k::before { content: ''; width: 5px; height: 16px; background: var(--signal); }
+.demo__k--burn::before { background: var(--limb); }
+.demo__cap { margin-top: 14px; font-size: var(--fs-xs); line-height: 1.55; color: var(--ink-3); max-width: 80ch; }
+.demo__cap b { color: var(--ink-2); }
 html:not(.js) .demo { display: none; }
 
-@media (max-width: 1000px) {
-  .slide__text, .demo { grid-column: 1 / -1; }
-  .slide__text { padding-right: 0; }
-  .demo__panel { min-height: 0; aspect-ratio: 4 / 3; }
-  .slide__count { margin-bottom: var(--s-4); padding-bottom: 0; }
-  .tabs { display: none; }
-  .tabs__say { min-height: 0; }
+@media (min-width: 1001px) {
+  .slide__text { width: clamp(400px, 34vw, 560px); }
 }
+@media (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+  .js .slide { height: 300vh; }
+  .js .slide__pin {
+    position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h));
+    display: flex; align-items: center; padding-block: 0;
+  }
+  .js .slide:not(.is-unpinned) .slide__pin > .wrap { position: static; }
+  .js .slide:not(.is-unpinned) .slide__text { position: relative; z-index: 1; }
+  .js .slide:not(.is-unpinned) .demo { margin: 0; position: static; }
+  .js .slide:not(.is-unpinned) :is(.demo__track, .demo__key) { position: absolute; margin: 0; }
+  .js .slide:not(.is-unpinned) .demo__panel { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; }
+  /* the words keep a clear field; the scene runs in under it */
+  .js .slide:not(.is-unpinned) .demo__panel::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, #07090C 24%, rgb(7 9 12 / 0) 50%);
+  }
+  .js .slide:not(.is-unpinned) :is(.demo__hud, .demo__track, .demo__key, .demo__cap) {
+    left: max(calc(var(--gutter) + clamp(400px, 34vw, 560px) + 5vw), calc((100vw - var(--max)) / 2 + var(--gutter) + 34vw + 5vw));
+    right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); z-index: 1;
+  }
+  .js .slide:not(.is-unpinned) .demo__hud { top: 28px; right: auto; }
+  .js .slide:not(.is-unpinned) .demo__track, .js .slide:not(.is-unpinned) .demo__key { bottom: 96px; }
+  .js .slide:not(.is-unpinned) .demo__cap { position: absolute; bottom: 24px; margin: 0; }
 
-/* A short window, pinned: a compact slide that fits a 600px-tall
-   window under the bar. Smaller numeral, tighter type and spacing;
-   every word stays. */
-@media (min-width: 1001px) and (max-height: 760px) and (prefers-reduced-motion: no-preference) {
-  .js .slide__pin { padding-block: 10px; }
-  .js .slide__count { font-size: clamp(2.2rem, 8vh, 3.6rem); padding-bottom: 10px; }
-  .js .slide__title { margin-top: 6px; font-size: clamp(1.3rem, 1rem + 0.9vw, 1.7rem); }
-  .js .slide__line, .js .tabs__say p { font-size: 0.84rem; line-height: 1.45; }
-  .js .slide__line, .js .slide__state { margin-top: 6px; }
-  .js .slide__text .btn { margin-top: 12px; min-height: 38px; padding: 0 16px; font-size: 0.8125rem; }
-  .js .tabs { margin-top: 12px; padding: 3px; }
-  .js .tabs__thumb { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); }
-  .js .tabs__tab { min-height: 32px; font-size: 0.8125rem; }
-  .js .tabs__say { margin-top: 10px; min-height: 4.4em; }
-  .js .demo__panel { min-height: 0; }
-  .js .demo__cap { margin-top: 8px; font-size: 0.7rem; line-height: 1.45; }
+  .js .slide.is-unpinned { height: auto; }
+  .js .slide.is-unpinned .slide__pin { position: relative; top: 0; height: auto; display: block; padding-block: var(--s-7); }
+  .js .slide.is-unpinned .demo__panel { margin-inline: 0; aspect-ratio: 16 / 9; }
+}
+/* a short window, pinned: a compact slide that fits 600px of height */
+@media (min-width: 1001px) and (max-height: 800px) and (prefers-reduced-motion: no-preference) {
+  .js .slide__title { margin-top: 8px; font-size: clamp(2rem, 6.4vh, 3.2rem); }
+  .js .slide__line { margin-top: 10px; font-size: 1rem; }
+  .js .slide__state { margin-top: 8px; font-size: 0.84rem; }
+  .js .slide__text .btn { margin-top: 14px; min-height: 42px; }
+  .js .tabs { margin-top: 16px; }
+  .js .tabs__tab { min-height: 40px; }
+  .js .tabs__say { margin-top: 12px; }
+  .js .tabs__say p, .js .slide__meta { font-size: 0.875rem; line-height: 1.45; }
+  .js .slide:not(.is-unpinned) .demo__hud { top: 18px; }
+  .js .slide:not(.is-unpinned) .demo__cap { bottom: 14px; font-size: 0.75rem; line-height: 1.45; }
+  .js .slide:not(.is-unpinned) :is(.demo__track, .demo__key) { bottom: 78px; }
 }
 
 .nojs-note { display: none; }
 
-/* ═══ 03 · method: four steps on one line ════════════════ */
-.steps4 {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap);
-}
-.steps4__item { position: relative; padding-right: var(--s-4); }
-.steps4__no { position: relative; display: flex; align-items: center; height: 44px; margin-bottom: var(--s-4); }
-.steps4__node {
-  position: relative; z-index: 1;
-  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  border: 1px solid var(--accent-line); background: var(--bg); color: var(--accent);
-}
-/* the line to the next step, with its arrowhead */
-.steps4__arr {
-  position: absolute; left: 52px; right: calc(-1 * var(--col-gap) + 8px); top: 50%; height: 1px;
-  background: var(--hair-2);
-}
-.steps4__arr::after {
-  content: ''; position: absolute; right: 0; top: -3.5px;
-  width: 7px; height: 7px; border-top: 1px solid var(--ink-3); border-right: 1px solid var(--ink-3);
-  transform: rotate(45deg);
-}
+/* ═══ method: a roll pattern you can read ════════════════════
+   Four stages, two courses. The name and the account of each stage
+   trade places from one to the next, which is what makes the blocks
+   alternate. */
+.steps4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; margin-top: var(--s-7); }
+.steps4__item { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.steps4__title, .steps4__body { padding: clamp(20px, 2vw, 36px); }
 .steps4__title {
-  font-family: var(--font-serif); font-weight: 400;
-  font-size: clamp(2rem, 1.4rem + 1.8vw, 3rem); letter-spacing: var(--track-serif); line-height: 1;
+  display: flex; align-items: flex-end; min-height: clamp(180px, 20vw, 340px);
+  font-family: var(--font-disp); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 0.8;
+  font-size: clamp(2rem, 3.55vw, 4rem); container-type: normal;
+  background: #0B0D10; color: #F2F5F8;
 }
-.steps4__body { margin-top: 14px; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.65; max-width: 34ch; }
+.steps4__body { background: #F2F5F8; color: #333C46; font-size: var(--fs-body); line-height: 1.5; }
+.steps4__item:nth-child(even) .steps4__title { order: 2; align-items: flex-start; }
 @media (max-width: 1000px) {
-  .steps4 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-7); }
-  .steps4__item:nth-child(2) .steps4__arr { display: none; }
+  .steps4 { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; margin-inline: calc(-1 * var(--gutter)); }
+  .steps4__item { grid-row: auto; grid-template-rows: auto; grid-template-columns: minmax(0, 1fr); }
+  .steps4__item .steps4__title, .steps4__item:nth-child(even) .steps4__title { order: 0; min-height: 0; padding-block: 34px 22px; font-size: clamp(2.8rem, 13vw, 5rem); }
+  .steps4__title, .steps4__body { padding-inline: var(--gutter); }
 }
-@media (max-width: 600px) {
-  .steps4 { grid-template-columns: 1fr; row-gap: var(--s-6); }
-  .steps4__item { padding-left: 64px; padding-right: 0; }
-  .steps4__no { position: absolute; left: 0; top: 0; margin: 0; }
-  .steps4__arr { display: none; }
-  .steps4__item:not(:last-child)::before {
-    content: ''; position: absolute; left: 22px; top: 52px; bottom: calc(-1 * var(--s-6) + 8px);
-    width: 1px; background: var(--hair-2);
+
+/* ═══ work ═══════════════════════════════════════════════════ */
+.roles { margin-top: var(--s-7); }
+.role { padding-block: clamp(24px, 2.6vw, 44px); border-top: 5px solid var(--ink); }
+.role__org { font-size: clamp(1.9rem, 0.6rem + 4.05vw, 4.75rem); }
+.role__row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px var(--col-gap); margin-top: 18px; }
+.role__title { grid-column: span 3; color: var(--ink); font-weight: 600; }
+.role__desc { grid-column: span 6; }
+.role__date { grid-column: span 3; text-align: right; color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.role__date .dot { margin-right: 10px; }
+@media (max-width: 860px) {
+  .role__title, .role__desc, .role__date { grid-column: 1 / -1; text-align: left; }
+  .role__date { order: -1; }
+}
+
+/* ═══ education: two blocks, edge to edge ════════════════════ */
+.edu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.edu__item { padding: clamp(28px, 4.6vw, 80px) var(--gutter); color: var(--ink-2); }
+.edu__item:first-child { padding-left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); }
+.edu__num { font-size: clamp(6rem, 21vw, 24rem); line-height: 0.76; }
+.edu__unit { margin-top: 18px; color: var(--ink); font-weight: 600; }
+.edu__name { margin-top: var(--s-6); font-size: var(--fs-h3); }
+.edu__meta { margin-top: 6px; color: var(--ink); font-weight: 500; }
+.edu__body { margin-top: var(--s-3); max-width: 46ch; }
+@media (max-width: 760px) { .edu { grid-template-columns: minmax(0, 1fr); } .edu__num { font-size: 36vw; } }
+
+/* ═══ awards: painted on a drum ══════════════════════════════
+   A six-sided drum turned by the scroll, one award to a face
+   (sections.js). Everywhere it cannot turn it is a plain stack. */
+.awards { margin-top: var(--s-7); }
+.award {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: var(--s-3) var(--col-gap);
+  min-height: clamp(180px, 22vw, 300px); padding: var(--s-4) clamp(20px, 3.4vw, 64px);
+  background: #F2F5F8; color: #333C46; --ink: #0B0D10;
+}
+.award:nth-child(odd) { background: #0B0D10; color: #B4BEC9; --ink: #F1F5F9; }
+.award__big { font-family: var(--font-disp); text-transform: uppercase; color: var(--ink); font-size: clamp(3.4rem, 10vw, 11rem); line-height: 0.8; white-space: nowrap; }
+.award__big small { font-size: 0.44em; margin-right: 0.3em; vertical-align: 0.89em; line-height: 0; }
+.award__name { font-size: var(--fs-h3); }
+.award__result { margin-top: 6px; color: var(--ink); font-weight: 600; }
+.award__desc { margin-top: 4px; }
+@media (max-width: 760px) {
+  .awards { margin-inline: calc(-1 * var(--gutter)); }
+  .award { grid-template-columns: minmax(0, 1fr); padding: 32px var(--gutter); }
+  .award__big { font-size: 19vw; }
+}
+
+@media (min-width: 761px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .drumsec.is-drum { padding-block: 0; height: 420vh; }
+  .is-drum .drum__pin {
+    position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h));
+    display: flex; flex-direction: column; justify-content: center; overflow: clip;
   }
+  .is-drum .drum__pin > .wrap { display: flex; flex-direction: column; height: 100%; padding-block: clamp(20px, 4vh, 48px) 0; }
+  .is-drum .sec__title { font-size: clamp(2.2rem, min(5.6vw, 10vh), 6rem); }
+  .is-drum .awards {
+    --h: min(38vh, 24vw);
+    position: relative; flex: 1; margin: 0;
+    perspective: 1500px; perspective-origin: 50% 50%;
+  }
+  .is-drum .awards__drum {
+    position: absolute; inset: 50% 0 auto; height: var(--h); margin-top: calc(var(--h) / -2);
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--h) * -0.866)) rotateX(calc(var(--turn, 0) * 60deg));
+  }
+  .is-drum .award {
+    position: absolute; inset: 0; min-height: 0;
+    backface-visibility: hidden;
+    transform: rotateX(calc(var(--i) * -60deg)) translateZ(calc(var(--h) * 0.866));
+  }
+  /* shade falls off as a face turns away */
+  .is-drum .award::after { content: ''; position: absolute; inset: 0; background: #04070C; opacity: var(--shade, 0); pointer-events: none; }
+  .is-drum .award__big { font-size: min(calc(var(--h) * 0.62), 12.6vw); }
 }
-
-/* ═══ 04 · experience: the title beside the stack ════════ */
-.work { align-items: start; }
-.work__intro { grid-column: 1 / span 5; }
-.work__intro .sec__title { max-width: 12ch; }
-.stackpanel { grid-column: 7 / span 6; }
-@media (max-width: 1000px) {
-  .work__intro, .stackpanel { grid-column: 1 / -1; }
-}
-
-/* ═══ 04.1 · education ═══════════════════════════════════ */
-.sec--cont { border-top: 0 !important; padding-top: 0; }

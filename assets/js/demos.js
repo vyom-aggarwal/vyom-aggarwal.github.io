@@ -1,51 +1,44 @@
 /* ═══════════════════════════════════════════════════════════
    demos.js — the two research demonstrations, in 3D.
 
-   Drawn for this site, not carried over: a dark drawing-sheet stage,
-   off-white and graphite parts, the site's one blue as the working
-   colour, and its one warm hue reserved for the two things that
-   matter in these projects, a fault and a burn. Both colours are
-   read from the instrument surface's tokens (--signal, --limb), so
-   the scene and the HUD around it can never disagree.
+   Both are chronophotographs: many exposures of one motion, taken at
+   equal steps of time and left standing in a single frame, the way
+   Marey recorded a stride in the 1880s. What the picture shows is the
+   timing, so a change in speed or in a joint can be read off it.
 
-     initQuadruped   a quadruped trotting under a base policy. One knee
-                     seizes; the correction re-levels the body. Driven
+     initQuadruped   a quadruped trotting under a base policy, with the
+                     lines of its legs left behind it every fourteenth
+                     of a second. One knee seizes: from there its lines
+                     run straight and orange, and the exposures crowd
+                     together as the robot slows. The correction
+                     re-levels the body and they open out again. Driven
                      by progress 0 → 1 along the trial, fault at 0.40
                      (step 200 of 500). A schematic of the mechanism,
                      not a replay of a trial, and labelled as one
                      wherever it is shown. The legs are placed by
                      inverse kinematics on a planted-foot trot; the
-                     seized knee is a fixed-length strut, so the body
-                     visibly vaults over it until the correction takes
-                     the difference up.
+                     seized knee is a fixed-length strut.
 
      initFlyby       one flyby past a planet, flown by the Oberth
                      atlas's own simulator (oberth.js, vendored) for
-                     three burn lengths, Π = 1, 10 and 100. The path,
-                     the burn arc, η and the loss are its output; only
-                     the planet's size is artistic, since the model
-                     treats it as a point mass.
+                     three burn lengths, Π = 1, 10 and 100. Each blade
+                     is one equal step of the simulator's time: its
+                     height is the craft's speed, its width the
+                     distance covered, orange while the engine burns.
+                     The planet is drawn as the symbol for a centre of
+                     mass, because in the model that is all it is.
+
+   The parts wear the same black and white blocks as the vehicle on
+   the first screen. Colours come from the instrument surface's tokens
+   (--signal, --limb, --paint): orange is only ever a fault or a burn.
 
    Each returns { start, stop, … } and renders only while its canvas
    is on screen and the tab is visible. Under reduced motion nothing
    loops: each change of state renders a single settled frame.
-   Everything is procedural: no images are loaded.
    ═══════════════════════════════════════════════════════════ */
 
-import * as THREE from './three.module.min.js?v=5f501276';
-import { simulate, fromTargets } from './oberth.js?v=5f501276';
-
-const COL = {
-  bg: 0x08090b,
-  shell: 0xe6e4dd,
-  graphite: 0x26282d,
-  chassis: 0x15161a,
-  rubber: 0x0e0f11,
-  accent: '#5B7CFF',
-  warm: '#FF7A45',
-  ink: '#E8EBEE',
-  ink3: '#8C95A1',
-};
+import * as THREE from './three.module.min.js?v=6fc215b1';
+import { simulate, fromTargets } from './oberth.js?v=6fc215b1';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const clamp01 = (v) => clamp(v, 0, 1);
@@ -58,20 +51,20 @@ function token(el, name, fallback) {
   return new THREE.Color(/^#[0-9a-f]{3,8}$/i.test(v) ? v : fallback);
 }
 
-/* ── shared stage ────────────────────────────────────────── */
-function stage(canvas, { fov, reducedMotion }) {
+/* ── shared stage ────────────────────────────────────────────
+   `aside`: the canvas may fill the window behind a column of text on
+   the left; when it does, the picture is shifted to the right of it. */
+function stage(canvas, { fov, reducedMotion, aside }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(fov, 1.6, 0.05, 80);
 
-  /* pointer parallax: the stage leans a little toward the pointer */
+  /* the stage leans a little toward the pointer */
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
-  const host = canvas.parentElement;
+  const host = canvas.closest('.slide__pin, .proj__stage') || canvas.parentElement;
   host.addEventListener('pointermove', (e) => {
     const r = host.getBoundingClientRect();
     lean.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -79,17 +72,18 @@ function stage(canvas, { fov, reducedMotion }) {
   }, { passive: true });
   host.addEventListener('pointerleave', () => { lean.tx = 0; lean.ty = 0; });
 
-  let aspect = 1.6;
   let onResize = () => {};
   const resize = () => {
     const r = canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
-    aspect = w / h;
-    camera.aspect = aspect;
+    camera.aspect = w / h;
+    const beside = aside && w > 1000 && w >= document.documentElement.clientWidth - 24;
+    if (beside) camera.setViewOffset(w, h, -0.19 * w, 0.03 * h, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
-    onResize(aspect);
+    /* the shape of the part of the frame the subject has to itself */
+    onResize(beside ? (w * 0.62) / h : w / h, beside);
   };
 
   /* the loop: wall-clock time, capped steps, off while unseen */
@@ -106,7 +100,7 @@ function stage(canvas, { fov, reducedMotion }) {
     raf = requestAnimationFrame(frame);
   };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-  const once = () => render(10, performance.now() / 1000);
+  const once = () => render(0, 0);
 
   new ResizeObserver(() => { resize(); if (!raf) once(); }).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }, { rootMargin: '120px' }).observe(canvas);
@@ -114,34 +108,9 @@ function stage(canvas, { fov, reducedMotion }) {
 
   return {
     renderer, scene, camera, lean, start, stop, once,
-    get aspect() { return aspect; },
     set render(fn) { render = fn; },
     set onResize(fn) { onResize = fn; resize(); },
   };
-}
-
-/* a soft studio, rendered once into an environment map so the
-   satin and metal parts have something to reflect: a broad key
-   box overhead, a side strip, and a cool strip behind for the rim */
-function studio(renderer, cool) {
-  const pm = new THREE.PMREMGenerator(renderer);
-  const env = new THREE.Scene();
-  const disposables = [];
-  const add = (geo, mat, pos) => {
-    const m = new THREE.Mesh(geo, mat);
-    if (pos) { m.position.copy(pos); m.lookAt(0, 0, 0); }
-    env.add(m);
-    disposables.push(geo, mat);
-  };
-  add(new THREE.SphereGeometry(10, 24, 12), new THREE.MeshBasicMaterial({ color: 0x0a0b0e, side: THREE.BackSide }));
-  const glow = (c, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide });
-  add(new THREE.PlaneGeometry(7, 4), glow(0xffffff, 2.4), new THREE.Vector3(1.5, 7, 3));
-  add(new THREE.PlaneGeometry(1.4, 7), glow(0xffffff, 0.9), new THREE.Vector3(-7, 1.5, 2.5));
-  add(new THREE.PlaneGeometry(8, 1.1), glow(cool, 1.4), new THREE.Vector3(-3, 1.2, -7));
-  const rt = pm.fromScene(env, 0.04);
-  pm.dispose();
-  disposables.forEach((d) => d.dispose());
-  return rt.texture;
 }
 
 /* a box with rounded edges, from an extruded rounded rectangle */
@@ -186,51 +155,68 @@ function linkGeo(len, r0, r1, thick) {
 const axleZ = (r, len, seg = 32) => new THREE.CylinderGeometry(r, r, len, seg).rotateX(Math.PI / 2);
 const axleX = (r, len, seg = 32) => new THREE.CylinderGeometry(r, r, len, seg).rotateZ(Math.PI / 2);
 
+/* paint: a lit material whose black blocks are worked out in the
+   shader from the part's own coordinates, so an edge stays sharp at
+   any distance. `blocks` is GLSL giving a signed value, black where it
+   is positive. */
+function painted(blocks, { white = 0xf1f5f9, black = 0x0d1014, ...rest } = {}) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0, ...rest });
+  const u = { uWhite: { value: new THREE.Color(white) }, uBlack: { value: new THREE.Color(black) } };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vO;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvO = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vO; uniform vec3 uWhite; uniform vec3 uBlack;')
+      .replace('#include <color_fragment>', `
+        { float b = ${blocks};
+          diffuseColor.rgb *= mix(uWhite, uBlack, clamp(b / max(fwidth(b), 1e-5) + 0.5, 0.0, 1.0)); }`);
+  };
+  m.customProgramCacheKey = () => blocks;
+  m.userData.paint = u;
+  return m;
+}
+
 /* ═══ A · the quadruped ═════════════════════════════════════ */
-export function initQuadruped(canvas, { reducedMotion = false } = {}) {
-  const S = stage(canvas, { fov: 26, reducedMotion });
+export function initQuadruped(canvas, { reducedMotion = false, aside = false } = {}) {
+  const S = stage(canvas, { fov: 24, reducedMotion, aside });
   const { scene, camera, renderer } = S;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  scene.fog = new THREE.Fog(COL.bg, 4.6, 9);
 
-  const SIGNAL = token(canvas, '--signal', COL.accent);
-  const LIMB = token(canvas, '--limb', COL.warm);
-  const INK3 = token(canvas, '--ink-3', COL.ink3);
+  const LIMB = token(canvas, '--limb', '#FF6A2B');
+  const PAINT = token(canvas, '--paint', '#F1F5F9');
 
-  scene.environment = studio(renderer, SIGNAL);
-
-  /* light: a low sky, one key that casts, a cool rim from behind */
-  scene.add(new THREE.HemisphereLight(0xdfe4f2, 0x0b0c0f, 0.35));
-  const key = new THREE.DirectionalLight(0xffffff, 2.1);
-  key.position.set(2.2, 4.4, 2.4);
+  /* one hard key, a cold edge from behind, little else: the plate is
+     dark so the exposures stand out */
+  scene.add(new THREE.HemisphereLight(0xcfe0f5, 0x20242b, 0.9));
+  const key = new THREE.DirectionalLight(0xffffff, 2.5);
+  key.position.set(1.6, 4.2, 3.2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 12 });
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.01;
-  key.shadow.radius = 4;
   scene.add(key);
-  const rim = new THREE.DirectionalLight(SIGNAL, 2.6);
-  rim.position.set(-2.4, -1.1, -3.4);
+  const rim = new THREE.DirectionalLight(0x9cc8f5, 2.2);
+  rim.position.set(-2.6, 1.2, -3.2);
   scene.add(rim);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.35);
-  fill.position.set(-1.5, 0.6, 2.8);
-  scene.add(fill);
 
-  /* materials: a satin shell with a thin clear coat, anodised
-     graphite for the actuators, a matte chassis, rubber feet */
-  const shell = new THREE.MeshPhysicalMaterial({ color: COL.shell, roughness: 0.46, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.32, envMapIntensity: 0.7 });
-  const graphite = new THREE.MeshStandardMaterial({ color: COL.graphite, roughness: 0.36, metalness: 0.7, envMapIntensity: 1.0 });
-  const chassis = new THREE.MeshStandardMaterial({ color: COL.chassis, roughness: 0.62, metalness: 0.35, envMapIntensity: 0.6 });
-  const rubber = new THREE.MeshStandardMaterial({ color: COL.rubber, roughness: 0.88, metalness: 0, envMapIntensity: 0.3 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x050608, roughness: 0.1, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.4 });
-  const led = new THREE.MeshStandardMaterial({ color: SIGNAL, emissive: SIGNAL, emissiveIntensity: 1.5, roughness: 0.4, envMapIntensity: 0 });
-  const deckMat = new THREE.MeshStandardMaterial({ color: 0x1d1e23, roughness: 0.8, metalness: 0, envMapIntensity: 0.06 });
-  const fault = new THREE.MeshStandardMaterial({ color: LIMB, emissive: LIMB, emissiveIntensity: 1.3, roughness: 0.35, metalness: 0.1, envMapIntensity: 0 });
+  /* quartered discs, the targets a camera tracks a joint by */
+  const QUARTERS = 'vO.x * vO.y * 900.0';
+  const body4 = painted('(abs(vO.x) > 0.21 ? 1.0 : -1.0) * min(abs(abs(vO.x) - 0.21), min(abs(abs(vO.x) - 0.40), abs(vO.y - 0.0))) * (vO.y > 0.0 ? 1.0 : -1.0) * (abs(vO.x) > 0.40 ? -1.0 : 1.0) * (abs(vO.x) > 0.21 ? 1.0 : (vO.y > 0.0 ? 1.0 : -1.0))');
+  const white = new THREE.MeshStandardMaterial({ color: PAINT, roughness: 0.55 });
+  const black = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 0.6 });
+  const target = painted(QUARTERS);
+  const targetHot = painted(QUARTERS, { white: LIMB, emissive: LIMB, emissiveIntensity: 0.25 });
+  const hot = new THREE.MeshStandardMaterial({ color: LIMB, emissive: LIMB, emissiveIntensity: 0.55, roughness: 0.5 });
 
-  const mesh = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
-  const put = (parent, geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = mesh(geo, mat, cast); m.position.set(x, y, z); parent.add(m); return m; };
+  const put = (parent, geo, mat, x = 0, y = 0, z = 0) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = m.receiveShadow = true;
+    m.position.set(x, y, z); parent.add(m); return m;
+  };
 
   /* ── the robot: a stand-in in Laikago proportions ──────────
      Body 1.22 long, 0.46 wide, 0.27 deep; hips at ±0.44 along and
@@ -239,25 +225,11 @@ export function initQuadruped(canvas, { reducedMotion = false } = {}) {
   const robot = new THREE.Group();
   const body = new THREE.Group();
   robot.add(body);
-
-  /* the hull: a matte chassis carrying a satin upper shell, a dark
-     belly plate and two bumpers, with a sensor visor at the front */
-  put(body, roundedBox(1.12, 0.2, 0.4, 0.07), chassis, 0, -0.03, 0);
-  put(body, roundedBox(1.22, 0.2, 0.46, 0.085), shell, 0, 0.035, 0);
-  put(body, roundedBox(0.98, 0.04, 0.34, 0.02), graphite, 0, -0.13, 0);
-  put(body, roundedBox(0.64, 0.022, 0.27, 0.018), deckMat, -0.03, 0.137, 0);
-  for (const x of [-0.42, 0.37]) put(body, new THREE.BoxGeometry(0.006, 0.004, 0.3), chassis, x, 0.1345, 0, false);
-  put(body, roundedBox(0.14, 0.2, 0.4, 0.06), graphite, 0.63, -0.005, 0);
-  put(body, roundedBox(0.03, 0.1, 0.32, 0.026), glass, 0.705, 0.02, 0);
-  put(body, new THREE.BoxGeometry(0.006, 0.008, 0.2), led, 0.7275, -0.022, 0, false);
-  put(body, roundedBox(0.08, 0.17, 0.38, 0.05), graphite, -0.63, -0.01, 0);
-  for (const z of [-1, 1]) {
-    put(body, new THREE.BoxGeometry(0.42, 0.012, 0.004), led, -0.06, 0.055, z * 0.2305, false);
-    put(body, new THREE.BoxGeometry(0.03, 0.006, 0.12), chassis, -0.64, 0.075, z * 0.12, false);
-  }
+  put(body, roundedBox(1.22, 0.27, 0.46, 0.1), body4);
+  put(body, roundedBox(0.04, 0.09, 0.3, 0.02), black, 0.605, 0.01, 0);
 
   /* legs: FL, FR, RL, RR. Trot pairs FL+RR and FR+RL. */
-  const L1 = 0.38, L2 = 0.37, FOOT_R = 0.046;
+  const L1 = 0.38, L2 = 0.37, FOOT_R = 0.044;
   const HIP_Y = -0.07;
   const LEGS = [
     { x: 0.44, z: 0.29, ph: 0 },
@@ -265,131 +237,155 @@ export function initQuadruped(canvas, { reducedMotion = false } = {}) {
     { x: -0.44, z: 0.29, ph: 0.5 },
     { x: -0.44, z: -0.29, ph: 0 },
   ];
-  const thighGeo = linkGeo(L1, 0.07, 0.047, 0.046);
-  const thighRail = linkGeo(0.2, 0.024, 0.017, 0.006);
-  const shankGeo = linkGeo(L2 - 0.02, 0.04, 0.022, 0.034);
-  const shankStrip = linkGeo(0.22, 0.011, 0.007, 0.004);
-  const ringGeo = new THREE.TorusGeometry(0.05, 0.0045, 8, 48);
+  const thighGeo = linkGeo(L1, 0.078, 0.05, 0.05);
+  const shankGeo = linkGeo(L2 - 0.01, 0.046, 0.026, 0.036);
+  const hipDisc = axleZ(0.088, 0.02, 48), kneeDisc = axleZ(0.06, 0.016, 48);
 
   const legs = LEGS.map((L) => {
     const sz = Math.sign(L.z), sx = Math.sign(L.x);
-    /* the hip-roll housing is fixed to the hull; its output carries
-       the leg */
-    put(body, axleX(0.06, 0.15), graphite, L.x - sx * 0.01, HIP_Y, sz * 0.2);
-    put(body, axleX(0.062, 0.012), shell, L.x + sx * 0.068, HIP_Y, sz * 0.2);
-
+    put(body, axleX(0.062, 0.17), black, L.x - sx * 0.01, HIP_Y, sz * 0.2);
     const abd = new THREE.Group();
     abd.position.set(L.x, HIP_Y, L.z);
     body.add(abd);
     const hip = new THREE.Group();
     abd.add(hip);
-    put(hip, axleZ(0.08, 0.09), graphite);                     /* hip pitch actuator */
-    put(hip, thighGeo, shell, 0, 0, sz * 0.072);
-    put(hip, thighRail, chassis, 0, -0.1, sz * 0.097, false);
-    put(hip, axleZ(0.036, 0.012), graphite, 0, 0, sz * 0.1);   /* hub */
-    const band = put(hip, ringGeo, led, 0, 0, sz * 0.097, false);
-
+    put(hip, axleZ(0.07, 0.1), black);
+    put(hip, thighGeo, white, 0, 0, sz * 0.07);
+    put(hip, hipDisc, target, 0, 0, sz * 0.105);
     const knee = new THREE.Group();
     knee.position.set(0, -L1, 0);
     hip.add(knee);
-    put(knee, axleZ(0.048, 0.075), graphite, 0, 0, sz * 0.058);
-    const cap = put(knee, axleZ(0.034, 0.01), graphite, 0, 0, sz * 0.1, false);
-    put(knee, shankGeo, graphite, 0, 0, sz * 0.03);
-    const strip = put(knee, shankStrip, chassis, 0, -0.06, sz * 0.048, false);
-    put(knee, new THREE.SphereGeometry(FOOT_R, 24, 16), rubber, 0, -L2, sz * 0.03);
-    put(knee, axleZ(0.03, 0.04, 20), graphite, 0, -L2 + 0.045, sz * 0.03);
-    return { abd, hip, knee, cap, strip, band, L, sz, sx, w: 0, nx: sx * 0.012 };
+    const shank = put(knee, shankGeo, white, 0, 0, sz * 0.028);
+    const disc = put(knee, kneeDisc, target, 0, 0, sz * 0.105);
+    const foot = put(knee, new THREE.SphereGeometry(FOOT_R, 24, 16), black, 0, -L2, sz * 0.028);
+    return { abd, hip, knee, shank, disc, foot, L, sz, sx, w: 0, nx: sx * 0.012 };
   });
-
-  /* the leg that fails: front-left, the one nearest the camera.
-     Its knee cap and shank strip take the warm hue, and two rings
-     mark it: one steady, one pulsing outward. */
-  const LOCKED = 0;
-  const haloMat = new THREE.MeshBasicMaterial({ color: LIMB, transparent: true, opacity: 0, depthTest: false, fog: false });
-  const pulseMat = haloMat.clone();
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.0045, 8, 64), haloMat);
-  const pulse = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.003, 8, 64), pulseMat);
-  halo.renderOrder = pulse.renderOrder = 10;
-  const marker = new THREE.Group();
-  marker.add(halo, pulse);
-  marker.position.z = legs[LOCKED].sz * 0.1;
-  legs[LOCKED].knee.add(marker);
-
+  const LOCKED = 0;      /* front-left, the one nearest the camera */
   scene.add(robot);
 
-  /* ── ground: a shadow catcher, a soft contact shadow, and a
-     drawing grid drawn in a shader, so it stays crisp at any
-     distance and slides under the feet without popping ─────── */
+  /* ── the ground: a dark floor that takes the shadow, and a strip of
+     quarter-metre blocks running with the robot to measure it by ── */
   const GROUND = -0.74;
   const FOOT_Y = GROUND + FOOT_R;
-  const H0 = HIP_Y - FOOT_Y;                 /* hip to foot centre, standing: 0.624 */
+  const H0 = HIP_Y - FOOT_Y;                 /* hip to foot centre, standing */
 
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.5 }));
-  catcher.rotation.x = -Math.PI / 2;
-  catcher.position.y = GROUND;
-  catcher.receiveShadow = true;
-  catcher.renderOrder = 3;
-  scene.add(catcher);
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x1b2027, roughness: 0.95, transparent: true });
+  floorMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = position.xy;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vF;')
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n{ vec2 q = vF * vec2(0.42, 0.62); gl_FragColor.a *= exp(-dot(q, q)); }');
+  };
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = GROUND;
+  floor.receiveShadow = true;
+  scene.add(floor);
 
-  const contact = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.6, 1.6),
-    new THREE.ShaderMaterial({
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `
-        varying vec2 vUv;
-        void main(){
-          vec2 q = (vUv - 0.5) * vec2(2.6, 1.6);
-          float a = 0.5 * exp(-dot(q * vec2(1.25, 2.4), q * vec2(1.25, 2.4)));
-          gl_FragColor = vec4(0.0, 0.0, 0.0, a);
-        }`,
-      transparent: true, depthWrite: false, premultipliedAlpha: true,
-    })
-  );
-  contact.rotation.x = -Math.PI / 2;
-  contact.position.y = GROUND + 0.0005;
-  contact.renderOrder = 2;
-  scene.add(contact);
-
-  const gridMat = new THREE.ShaderMaterial({
-    uniforms: { uSlide: { value: 0 }, uCol: { value: INK3 }, uCool: { value: SIGNAL } },
-    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `
-      uniform float uSlide; uniform vec3 uCol; uniform vec3 uCool;
-      varying vec3 vW;
-      float line(vec2 p, float sp, float wd){
-        vec2 q = p / sp;
-        vec2 g = abs(fract(q - 0.5) - 0.5) / (fwidth(q) * wd);
-        return 1.0 - min(min(g.x, g.y), 1.0);
-      }
-      void main(){
-        vec2 p = vW.xz + vec2(uSlide, 0.0);
-        float minor = line(p, 0.25, 1.0);
-        float major = line(p, 1.0, 1.5);
-        float r = length(vW.xz * vec2(0.8, 1.0));
-        float fade = exp(-r * r * 0.11);
-        float a = (minor * 0.14 + major * 0.3) * fade;
-        float pool = exp(-r * r * 0.42) * 0.075;
-        vec3 c = linearToOutputTexel(vec4(uCol, 1.0)).rgb;
-        vec3 k = linearToOutputTexel(vec4(uCool, 1.0)).rgb;
-        vec3 pc = mix(c, k, 0.25);
-        gl_FragColor = vec4(c * a + pc * pool, min(1.0, a + pool));
-      }`,
-    transparent: true, depthWrite: false, premultipliedAlpha: true,
-    extensions: { derivatives: true },
+  const flat = (uniforms, vertexShader, fragmentShader) => new THREE.ShaderMaterial({
+    uniforms, vertexShader, fragmentShader,
+    transparent: true, depthWrite: false, premultipliedAlpha: true, side: THREE.DoubleSide,
   });
-  const grid = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), gridMat);
-  grid.rotation.x = -Math.PI / 2;
-  grid.position.y = GROUND + 0.001;
-  grid.renderOrder = 1;
-  scene.add(grid);
+  const rule = flat(
+    { uSlide: { value: 0 }, uPaint: { value: PAINT } },
+    'varying vec2 vP; void main(){ vP = vec2(position.x, uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    `uniform float uSlide; uniform vec3 uPaint; varying vec2 vP;
+     void main(){
+       float x = (vP.x + uSlide) / 0.25;
+       float t = abs(fract(x * 0.5) - 0.5) * 2.0 - 0.5;
+       float on = clamp(t / fwidth(x) + 0.5, 0.0, 1.0);
+       float row = step(0.5, vP.y);
+       on = mix(on, 1.0 - on, row);
+       float fade = exp(-pow(abs(vP.x + 0.5) * 0.30, 2.0));
+       vec3 c = linearToOutputTexel(vec4(uPaint, 1.0)).rgb;
+       float a = mix(0.10, 0.82, on) * fade;
+       gl_FragColor = vec4(c * a, a);
+     }`);
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(11, 0.13), rule);
+  strip.rotation.x = -Math.PI / 2;
+  strip.position.set(-1, GROUND + 0.003, 0.72);
+  strip.renderOrder = 1;
+  scene.add(strip);
+
+  /* ── the exposures ───────────────────────────────────────────
+     Every STEP seconds the legs' two lines each are written into a
+     ring of instances, with how far the ground had run by then; the
+     shader carries them back from there. */
+  const STEP = 1 / 14, KEEP = 96;
+  const MAX = KEEP * LEGS.length * 2;
+  const aA = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4);   /* one end, and the ground's run */
+  const aB = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4);   /* the other, and the kind of line */
+  aA.setUsage(THREE.DynamicDrawUsage); aB.setUsage(THREE.DynamicDrawUsage);
+  aA.array.fill(-1e4);
+  const lineGeo = new THREE.InstancedBufferGeometry();
+  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3));
+  lineGeo.setIndex([0, 1, 2, 0, 2, 3]);
+  lineGeo.setAttribute('aA', aA); lineGeo.setAttribute('aB', aB);
+  lineGeo.instanceCount = MAX;
+  const lineMat = flat(
+    { uRun: { value: 0 }, uPaint: { value: PAINT }, uHot: { value: LIMB }, uPx: { value: new THREE.Vector2(1, 1) }, uPR: { value: 1 } },
+    `attribute vec4 aA; attribute vec4 aB;
+     uniform float uRun; uniform vec2 uPx; uniform float uPR;
+     varying float vAge; varying float vHot; varying float vFar; varying float vSide;
+     void main(){
+       vAge = uRun - aA.w;
+       vHot = step(1.5, aB.w); vFar = step(0.5, mod(aB.w, 2.0));
+       vec3 back = vec3(vAge, 0.0, 0.0);
+       vec4 a = projectionMatrix * viewMatrix * vec4(aA.xyz - back, 1.0);
+       vec4 b = projectionMatrix * viewMatrix * vec4(aB.xyz - back, 1.0);
+       vec2 d = (b.xy / b.w - a.xy / a.w) * uPx;
+       vec2 n = normalize(vec2(-d.y, d.x) + 1e-6);
+       vec4 p = mix(a, b, position.x);
+       float w = mix(1.15, 1.9, vHot) * uPR;
+       vSide = position.y * (w + 1.0);
+       p.xy += n * position.y * (w + 1.0) / uPx * p.w;
+       gl_Position = p;
+     }`,
+    `uniform vec3 uPaint; uniform vec3 uHot; uniform float uPR;
+     varying float vAge; varying float vHot; varying float vFar; varying float vSide;
+     void main(){
+       if (vAge < 0.0 || vAge > 6.0) discard;
+       float w = mix(1.15, 1.9, vHot) * uPR;
+       float a = clamp(w + 0.5 - abs(vSide), 0.0, 1.0);
+       a *= exp(-vAge * 0.62) * smoothstep(0.0, 0.10, vAge);
+       a *= mix(0.78, 0.26, vFar) * mix(1.0, 1.25, vHot);
+       vec3 c = linearToOutputTexel(vec4(mix(uPaint, uHot, vHot), 1.0)).rgb;
+       a = min(a, 1.0);
+       gl_FragColor = vec4(c * a, a);
+     }`);
+  const lines = new THREE.Mesh(lineGeo, lineMat);
+  lines.frustumCulled = false;
+  lines.renderOrder = 2;
+  scene.add(lines);
+
+  let head = 0, sinceShot = 0, run = 0;
+  const pa = new THREE.Vector3(), pb = new THREE.Vector3(), pc = new THREE.Vector3();
+  function expose(f) {
+    legs.forEach((leg, i) => {
+      leg.hip.getWorldPosition(pa); leg.knee.getWorldPosition(pb); leg.foot.getWorldPosition(pc);
+      const z = leg.sz * 0.09;
+      const kind = (leg.sz < 0 ? 1 : 0) + (i === LOCKED && f > 0.5 ? 2 : 0);
+      const k = (head * LEGS.length + i) * 2;
+      aA.setXYZW(k, pa.x, pa.y, pa.z + z, run); aB.setXYZW(k, pb.x, pb.y, pb.z + z, kind);
+      aA.setXYZW(k + 1, pb.x, pb.y, pb.z + z, run); aB.setXYZW(k + 1, pc.x, pc.y, pc.z + z * 0.3, kind);
+    });
+    head = (head + 1) % KEEP;
+    aA.needsUpdate = aB.needsUpdate = true;
+  }
+
+  /* where on the ground the knee seized: a post, left behind */
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.014, 1.15, 0.014), new THREE.MeshBasicMaterial({ color: LIMB, transparent: true }));
+  post.position.set(0, GROUND + 0.575, 0.62);
+  post.visible = false;
+  scene.add(post);
+  let postRun = 0, wasFaulted = false;
 
   /* ── the trial ───────────────────────────────────────────
      progress 0 → 1 is the trial, steps 0 → 500. The fault lands at
      0.40, step 200; the correction ramps in from 0.52. */
   const FAULT_AT = 0.4, FIX_FROM = 0.52, FIX_TO = 0.66;
   const state = { progress: 0, speed: 1 };
-  let target = 0;
-  let gait = 0, slide = 0, stride = 0.27, liftH = 0.075, clock = 0;
+  let target01 = 0;
+  let gait = 0, stride = 0.27, liftH = 0.075, clock = 0;
   const speedFor = (p) => 1 - ramp(p, FAULT_AT, FAULT_AT + 0.08) * 0.62 + ramp(p, FIX_FROM, FIX_TO) * 0.5;
 
   /* two-link leg geometry */
@@ -443,8 +439,6 @@ export function initQuadruped(canvas, { reducedMotion = false } = {}) {
     leg.knee.rotation.z = k;
   }
 
-  const camQ = new THREE.Quaternion(), parentQ = new THREE.Quaternion();
-
   function pose(dt) {
     const p = state.progress;
     const f = ramp(p, FAULT_AT, FAULT_AT + 0.06);
@@ -459,8 +453,9 @@ export function initQuadruped(canvas, { reducedMotion = false } = {}) {
     gait = (gait + dt * freq) % 1;
     stride = (v * DUTY) / freq;
     liftH = 0.075 * (0.6 + 0.4 * sp);
-    slide = (slide + dt * v) % 1;
-    gridMat.uniforms.uSlide.value = slide;
+    run += dt * v;
+    rule.uniforms.uSlide.value = run % 0.5;
+    lineMat.uniforms.uRun.value = run;
 
     /* the body: a trot bob and a little sway; the correction stands
        it taller so the stiff leg's extra length is taken up */
@@ -487,61 +482,85 @@ export function initQuadruped(canvas, { reducedMotion = false } = {}) {
         robot.updateMatrixWorld(true);
       }
     }
-
     legs.forEach((leg, i) => {
       footTarget(leg, f);
       solve(leg, T, i === LOCKED && f > 0 ? kEff : undefined);
     });
 
-    /* the fault, made visible: the warm hue on the seized joint, and
-       a pulse that settles once the correction has it in hand */
-    const on = f > 0.02;
-    lk.cap.material = on ? fault : graphite;
-    lk.strip.material = on ? fault : chassis;
-    fault.emissiveIntensity = 1.0 + Math.sin(clock * 6) * 0.35 * (1 - 0.6 * c);
-    haloMat.opacity = f * (0.75 + 0.25 * Math.sin(clock * 4.5));
-    halo.scale.setScalar(1 + (1 - f) * 1.4);
-    const u = (clock * 0.9) % 1;
-    pulseMat.opacity = f * (1 - u) * 0.7 * (1 - 0.5 * c);
-    pulse.scale.setScalar(1 + u * 1.3);
-    marker.parent.getWorldQuaternion(parentQ);
-    marker.quaternion.copy(parentQ.invert().multiply(camera.getWorldQuaternion(camQ)));
+    /* the fault, made visible: the seized joint and the link below it */
+    const on = f > 0.5;
+    lk.disc.material = on ? targetHot : target;
+    lk.shank.material = on ? hot : white;
+    hot.emissiveIntensity = 0.55 + 0.25 * Math.sin(clock * 5) * (1 - 0.7 * c);
+    if (on && !wasFaulted) { postRun = run; post.visible = true; }
+    if (!on) post.visible = false;
+    wasFaulted = on;
+    if (post.visible) {
+      const age = run - postRun;
+      post.position.x = lk.L.x - age;
+      post.material.opacity = Math.exp(-age * 0.35);
+      if (age > 6) post.visible = false;
+    }
 
-    /* the residual at work: the working-colour strips brighten a
-       touch while the correction ramps in */
-    led.emissiveIntensity = 1.5 + 0.8 * c * (1 - c) * 4 * (0.6 + 0.4 * Math.sin(clock * 5));
+    sinceShot += dt;
+    if (sinceShot >= STEP) {
+      sinceShot %= STEP;
+      robot.updateMatrixWorld(true);
+      expose(f);
+    }
   }
 
-  /* camera: three-quarter front, a slow drift, a lean to the pointer */
-  let dist = 4.1;
-  /* closer on a wide strip (the write-up's stage), further back when
-     the frame is narrow, so the robot always fills it sensibly */
-  S.onResize = (a) => { dist = a > 2.4 ? 3.2 : 4.1 * Math.max(1, 1.45 / a); };
-  const look = new THREE.Vector3(0.05, -0.28, 0);
+  /* fill the trail as if it had been walking at this state all along;
+     `from` lets it have walked healthy first */
+  function walk(p, seconds, from = p) {
+    const n = Math.round(seconds * 60);
+    for (let i = 0; i < n; i++) {
+      state.progress = from + (p - from) * clamp01((i / n) * 2.2 - 0.5);
+      state.speed = speedFor(state.progress);
+      pose(1 / 60);
+    }
+    state.progress = p;
+  }
+
+  /* camera: from the side and a little ahead, the trail running back */
+  let dist = 5;
+  const look = new THREE.Vector3(-0.35, -0.3, 0);
+  S.onResize = (a, beside) => {
+    dist = beside ? 5.9 * Math.max(1, 1.12 / a) : a > 2.4 ? 3.9 : 5.6 * Math.max(1, 1.45 / a);
+    look.x = beside ? -0.28 : a > 2.4 ? -0.9 : -0.35;
+    renderer.getDrawingBufferSize(lineMat.uniforms.uPx.value).multiplyScalar(0.5);
+    lineMat.uniforms.uPR.value = renderer.getPixelRatio();
+  };
   function aim(t) {
-    const az = 0.72 + Math.sin(t * 0.12) * 0.1 + S.lean.x * 0.16;
-    const el = 0.2 - S.lean.y * 0.06;
-    camera.position.set(Math.sin(az) * dist, look.y + Math.sin(el) * dist + 0.25, Math.cos(az) * dist);
+    const az = 0.44 + Math.sin(t * 0.11) * 0.07 + S.lean.x * 0.2;
+    const el = 0.17 - S.lean.y * 0.07;
+    camera.position.set(look.x + Math.sin(az) * Math.cos(el) * dist, look.y + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist);
     camera.lookAt(look);
   }
 
   S.render = (dt, t) => {
-    if (reducedMotion) state.progress = target;
-    else state.progress = damp(state.progress, target, dt, 0.25);
-    state.speed = speedFor(state.progress);
     S.lean.x = damp(S.lean.x, S.lean.tx, dt, 0.4);
     S.lean.y = damp(S.lean.y, S.lean.ty, dt, 0.4);
     aim(t);
-    pose(reducedMotion ? 0.35 : dt);
+    if (dt) {
+      state.progress = damp(state.progress, target01, dt, 0.25);
+      state.speed = speedFor(state.progress);
+      pose(dt);
+    }
     renderer.render(scene, camera);
   };
 
+  walk(0, 6);
   S.once();
   S.start();
 
   return {
     state,
-    setProgress(p) { target = clamp01(p); if (reducedMotion) S.once(); },
+    setProgress(p) {
+      const was = target01;
+      target01 = clamp01(p);
+      if (reducedMotion && was !== target01) { walk(target01, 7, target01 >= FAULT_AT ? 0.3 : target01); S.once(); }
+    },
     /* the three slide states: nominal, faulted, correcting */
     setStep(n) { this.setProgress([0.2, 0.45, 0.8][Math.min(3, Math.max(1, n)) - 1]); },
     start: S.start,
@@ -567,201 +586,81 @@ export function fmtPct(frac) {
 }
 export const fmtEta = (e) => (!Number.isFinite(e) ? '–' : e > 0.99 ? e.toFixed(4) : e.toFixed(3));
 
-/* the planet: a banded gas giant in the site's greys with a faint
-   cast of the working blue, a soft terminator, limb darkening, and
-   scattered light on the sunward limb. All in the shader. */
-const PLANET_VS = `
-  varying vec3 vObj; varying vec3 vN; varying vec3 vW;
-  void main(){
-    vObj = position;
-    vN = normalize(mat3(modelMatrix) * normal);
-    vec4 w = modelMatrix * vec4(position, 1.0);
-    vW = w.xyz;
-    gl_Position = projectionMatrix * viewMatrix * w;
-  }`;
-const PLANET_FS = `
-  uniform vec3 uSun; uniform vec3 uTint;
-  varying vec3 vObj; varying vec3 vN; varying vec3 vW;
-  void main(){
-    vec3 n = normalize(vN);
-    vec3 v = normalize(cameraPosition - vW);
-    vec3 o = normalize(vObj);
-    float lon = atan(o.z, o.x);
-    float lat = o.y + sin(lon * 2.0 + o.y * 7.0) * 0.035 + sin(lon * 5.0 - o.y * 13.0) * 0.012;
-    float bands = 0.5 + 0.3 * sin(lat * 19.0) + 0.14 * sin(lat * 47.0 + 1.3) + 0.06 * sin(lat * 97.0 + 0.4);
-    float tint = smoothstep(0.55, 0.95, 0.5 + 0.5 * sin(lat * 7.0 + 0.6));
-    vec3 albedo = vec3(0.026 + 0.034 * bands) * vec3(0.96, 0.98, 1.04);
-    albedo = mix(albedo, uTint * 0.06, tint * 0.22);
-    albedo *= 0.7 + 0.3 * (1.0 - o.y * o.y);
-    float ndl = dot(n, uSun);
-    float lit = smoothstep(-0.1, 0.6, ndl);
-    float mu = max(dot(n, v), 0.0);
-    vec3 col = albedo * (0.06 + 1.8 * lit) * (0.45 + 0.55 * sqrt(mu));
-    float rim = pow(1.0 - mu, 4.0);
-    col += uTint * rim * smoothstep(-0.3, 0.6, ndl) * 0.4;
-    gl_FragColor = linearToOutputTexel(vec4(col, 1.0));
-  }`;
-/* the atmosphere: a back-faced shell, lit by how close each view ray
-   passes to the limb, brighter on the sunward side */
-const HALO_FS = `
-  uniform vec3 uSun; uniform vec3 uTint; uniform vec3 uCenter; uniform float uR; uniform float uRh;
-  varying vec3 vObj; varying vec3 vN; varying vec3 vW;
-  void main(){
-    vec3 d = normalize(vW - cameraPosition);
-    vec3 oc = uCenter - cameraPosition;
-    vec3 cp = cameraPosition + d * dot(oc, d);
-    float b = length(cp - uCenter);
-    float x = clamp((b - uR) / (uRh - uR), 0.0, 1.0);
-    float g = exp(-x * 4.5) * (1.0 - smoothstep(0.7, 1.0, x));
-    float sun = 0.18 + 0.82 * smoothstep(-0.5, 0.8, dot(normalize(cp - uCenter), uSun));
-    float a = g * sun * 0.75;
-    vec3 c = linearToOutputTexel(vec4(uTint, 1.0)).rgb;
-    gl_FragColor = vec4(c * a, a);
-  }`;
-
-/* the flown path: one tube per run, its width and colour set along
-   its length in the shader. Coast is a fine blue line, the burn a
-   thicker warm one with a hot core, and both taper and fade where
-   the frame clips them. The stretch ahead of the craft is dimmer. */
-const PATH_VS = `
-  attribute vec3 aCenter;
-  uniform float uS0; uniform float uS1; uniform float uCore; uniform float uBurnW;
-  varying float vS; varying float vBurn; varying vec3 vN; varying vec3 vV; varying vec3 vW;
-  void main(){
-    float s = uv.x; vS = s;
-    vBurn = smoothstep(uS0 - 0.003, uS0 + 0.003, s) * (1.0 - smoothstep(uS1 - 0.003, uS1 + 0.003, s));
-    float taper = smoothstep(0.0, 0.14, s) * (1.0 - smoothstep(0.86, 1.0, s));
-    float w = mix(uCore, uBurnW, vBurn) * mix(0.3, 1.0, taper);
-    vec3 p = aCenter + (position - aCenter) * w;
-    vec4 wp = modelMatrix * vec4(p, 1.0);
-    vW = wp.xyz;
-    vN = normalize(mat3(modelMatrix) * normal);
-    vV = cameraPosition - wp.xyz;
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }`;
-const PATH_FS = `
-  uniform vec3 uCoast; uniform vec3 uBurn; uniform vec3 uInk; uniform vec3 uCraft;
-  uniform float uFade; uniform float uGlow; uniform float uSc;
-  varying float vS; varying float vBurn; varying vec3 vN; varying vec3 vV; varying vec3 vW;
-  void main(){
-    float mu = abs(dot(normalize(vN), normalize(vV)));
-    float taper = smoothstep(0.0, 0.14, vS) * (1.0 - smoothstep(0.86, 1.0, vS));
-    vec3 col = mix(uCoast, uBurn, vBurn);
-    float a;
-    if (uGlow > 0.5) {
-      a = pow(mu, 2.5) * mix(0.09, 0.28, vBurn);
-    } else {
-      a = smoothstep(0.0, 0.45, mu) * mix(0.8, 1.0, vBurn);
-      col = mix(col, uInk, vBurn * pow(mu, 12.0) * 0.3);
-    }
-    float ahead = smoothstep(uSc, uSc + 0.012, vS);
-    a *= mix(1.0, 0.6, ahead);
-    float d = distance(vW, uCraft);
-    a *= 1.0 + 0.9 * exp(-d * d * 14.0) * (1.0 - ahead);
-    a = min(1.0, a * taper * uFade);
-    vec3 c = linearToOutputTexel(vec4(col, 1.0)).rgb;
-    gl_FragColor = vec4(c * a, a);
-  }`;
-
-/* a soft round glow on a single point: stars, and the craft's light */
-const DOT_VS = `
-  attribute float aSize; attribute float aB;
-  uniform float uPR; varying float vB;
-  void main(){
-    vB = aB;
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * uPR;
-    gl_Position = projectionMatrix * mv;
-  }`;
-const DOT_FS = `
-  uniform vec3 uColor; uniform float uCore; varying float vB;
-  void main(){
-    float d = length(gl_PointCoord - 0.5) * 2.0;
-    float a = (exp(-d * d * 5.0) * (1.0 - d) + uCore * smoothstep(0.22, 0.0, d)) * vB;
-    if (a <= 0.002) discard;
-    vec3 c = linearToOutputTexel(vec4(uColor, 1.0)).rgb;
-    gl_FragColor = vec4(c * a, a);
-  }`;
-
-export function initFlyby(canvas, { reducedMotion = false, hud = null } = {}) {
-  const S = stage(canvas, { fov: 30, reducedMotion });
+export function initFlyby(canvas, { reducedMotion = false, hud = null, aside = false } = {}) {
+  const S = stage(canvas, { fov: 28, reducedMotion, aside });
   const { scene, camera, renderer } = S;
 
-  const SIGNAL = token(canvas, '--signal', COL.accent);
-  const LIMB = token(canvas, '--limb', COL.warm);
-  const INK = token(canvas, '--ink', COL.ink);
-  const INK3 = token(canvas, '--ink-3', COL.ink3);
+  const SIGNAL = token(canvas, '--signal', '#7DB7F5');
+  const LIMB = token(canvas, '--limb', '#FF6A2B');
+  const PAINT = token(canvas, '--paint', '#F1F5F9');
 
-  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x0a0b0e, 0.35));
+  scene.add(new THREE.HemisphereLight(0xcfe0f5, 0x2a3038, 1.1));
   const sun = new THREE.DirectionalLight(0xffffff, 2.6);
-  sun.position.set(-5, 2.5, 3);
+  sun.position.set(-3, 5, 4);
   scene.add(sun);
-  const SUN = sun.position.clone().normalize();
 
-  const pr = { value: Math.min(devicePixelRatio || 1, 2) };
+  /* the orbital plane is the floor: x to the right, y up out of it, and
+     the periapsis on the side nearest the camera */
+  const flat = (uniforms, vertexShader, fragmentShader) => new THREE.ShaderMaterial({
+    uniforms, vertexShader, fragmentShader,
+    transparent: true, depthWrite: false, premultipliedAlpha: true, side: THREE.DoubleSide,
+  });
 
-  /* stars, faint and few, each its own size and brightness */
-  const N_STARS = 420;
-  const starPts = new Float32Array(N_STARS * 3), starSize = new Float32Array(N_STARS), starB = new Float32Array(N_STARS);
-  for (let i = 0; i < N_STARS; i++) {
-    const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = 28;
-    const s = Math.sqrt(1 - u * u);
-    starPts.set([r * s * Math.cos(a), r * u, r * s * Math.sin(a)], i * 3);
-    const k = Math.random();
-    starSize[i] = 2 + k * k * 4;
-    starB[i] = 0.25 + Math.random() * 0.5;
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPts, 3));
-  starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSize, 1));
-  starGeo.setAttribute('aB', new THREE.BufferAttribute(starB, 1));
-  scene.add(new THREE.Points(starGeo, new THREE.ShaderMaterial({
-    uniforms: { uPR: pr, uColor: { value: INK3 }, uCore: { value: 0.6 } },
-    vertexShader: DOT_VS, fragmentShader: DOT_FS,
-    transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.AdditiveBlending,
-  })));
-
-  /* the system: the orbital plane faces the viewer, tipped back a
-     little so the arc has depth */
-  const sys = new THREE.Group();
-  sys.rotation.x = -0.5;
-  scene.add(sys);
-
-  /* the planet. The model's planet is a point mass; this one is drawn
-     at 0.42 of the periapsis radius so there is something to see. */
-  const R_PLANET = 0.42, R_HALO = 0.6;
+  /* the planet, as the symbol for a centre of mass. The model's planet
+     is a point; this one is drawn at 0.42 of the periapsis radius. */
   const planet = new THREE.Mesh(
-    new THREE.SphereGeometry(R_PLANET, 96, 64),
-    new THREE.ShaderMaterial({
-      uniforms: { uSun: { value: SUN }, uTint: { value: SIGNAL } },
-      vertexShader: PLANET_VS, fragmentShader: PLANET_FS,
-    })
+    new THREE.SphereGeometry(0.42, 96, 64),
+    painted('vO.x * vO.y * vO.z * 60.0', { roughness: 0.6 })
   );
-  planet.rotation.x = 0.7;   /* bands roughly level on screen */
-  sys.add(planet);
-  const atmo = new THREE.Mesh(
-    new THREE.SphereGeometry(R_HALO, 64, 32),
-    new THREE.ShaderMaterial({
-      uniforms: {
-        uSun: { value: SUN }, uTint: { value: SIGNAL },
-        uCenter: { value: new THREE.Vector3() }, uR: { value: R_PLANET }, uRh: { value: R_HALO },
-      },
-      vertexShader: PLANET_VS, fragmentShader: HALO_FS,
-      side: THREE.BackSide, transparent: true, depthWrite: false,
-      premultipliedAlpha: true, blending: THREE.AdditiveBlending,
-    })
-  );
-  sys.add(atmo);
+  scene.add(planet);
 
-  /* periapsis marker: a short tick at r = 1, above the planet */
-  const tickGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.5, 0), new THREE.Vector3(0, 0.94, 0)]);
-  const tick = new THREE.Line(tickGeo, new THREE.LineDashedMaterial({ color: INK3, dashSize: 0.035, gapSize: 0.04, transparent: true, opacity: 0.55 }));
-  tick.computeLineDistances();
-  sys.add(tick);
+  /* the periapsis radius, laid out on the plane in blocks */
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), flat(
+    { uPaint: { value: PAINT } },
+    'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    `uniform vec3 uPaint; varying vec2 vP;
+     void main(){
+       float r = length(vP), e = fwidth(r);
+       float band = clamp((0.024 - abs(r - 0.976)) / e + 0.5, 0.0, 1.0);
+       float g = sin(atan(vP.y, vP.x) * 18.0);
+       float on = clamp(g / fwidth(g) + 0.5, 0.0, 1.0);
+       float a = band * mix(0.10, 0.5, on);
+       gl_FragColor = vec4(linearToOutputTexel(vec4(uPaint, 1.0)).rgb * a, a);
+     }`));
+  ring.rotation.x = -Math.PI / 2;
+  scene.add(ring);
 
   /* ── the three flights ─────────────────────────────────── */
-  const CLIP = 4.6;
-  const RADIAL = 8;
+  const CLIP = 5.2, N = 132, TALL = 0.95;
+  const BLADE_VS = `
+    attribute vec3 aAt; attribute vec2 aDir; attribute vec2 aSize; attribute vec2 aWhen;
+    uniform float uNow; uniform float uGrow;
+    varying float vUp; varying float vBurn; varying float vFlown; varying float vJust; varying float vEdge;
+    void main(){
+      vUp = position.y; vBurn = aWhen.y;
+      vFlown = step(aWhen.x, uNow);
+      vJust = exp(-max(uNow - aWhen.x, 0.0) * 16.0) * vFlown;
+      vEdge = smoothstep(0.0, 0.09, aWhen.x) * smoothstep(1.0, 0.91, aWhen.x);
+      /* the blades rise from the periapsis outward when a run comes up */
+      float rise = clamp(uGrow * 1.9 - abs(aWhen.x - 0.5) * 1.8, 0.0, 1.0);
+      rise = rise * rise * (3.0 - 2.0 * rise);
+      vec3 p = aAt + vec3(aDir.x, 0.0, aDir.y) * position.x * aSize.x;
+      p.y += 0.07 + position.y * aSize.y * rise;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    }`;
+  const BLADE_FS = `
+    uniform vec3 uCoast; uniform vec3 uBurn; uniform vec3 uPaint; uniform float uFade;
+    varying float vUp; varying float vBurn; varying float vFlown; varying float vJust; varying float vEdge;
+    void main(){
+      vec3 col = mix(uCoast, uBurn, vBurn);
+      float a = mix(0.10, 0.80, vUp * vUp) * mix(0.34, 1.0, vFlown);
+      float tip = smoothstep(0.955, 0.97, vUp);
+      a = max(a, tip * mix(0.45, 1.0, vFlown));
+      col = mix(col, uPaint, max(tip * 0.55 * vFlown, vJust * 0.85));
+      a = min(1.0, a + vJust * 0.6) * vEdge * uFade;
+      gl_FragColor = vec4(linearToOutputTexel(vec4(col, 1.0)).rgb * a, a);
+    }`;
+
   const runs = FLYBY_PIS.map((pi) => {
     const res = simulate({ ...fromTargets(pi, CASE.vOverVesc, CASE.dvOverVp, CASE.dvOverC), record: true });
     const track = [];
@@ -770,149 +669,85 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null } = {}) {
       seg.t.forEach((t, i) => {
         if (si > 0 && i === 0) return;
         const y = seg.y[i];
-        track.push({ t, p: new THREE.Vector3(y[1], y[0], 0) });
+        track.push({ t, x: y[1], z: y[0], vx: y[3], vz: y[2] });
       });
       if (seg.burn) { b0 = seg.t[0]; b1 = seg.t[seg.t.length - 1]; }
     });
-    const inside = track.filter((s) => s.p.length() <= CLIP);
+    const inside = track.filter((s) => Math.hypot(s.x, s.z) <= CLIP);
     const tA = inside[0].t, tB = inside[inside.length - 1].t;
 
-    /* one smooth curve through the accepted steps on screen, and the
-       arc length at each, so a simulator time maps to a place along
-       the tube */
-    const step = Math.max(1, Math.floor(inside.length / 260));
-    const thin = inside.filter((_, i) => i % step === 0 || i === inside.length - 1);
-    const cum = [0];
-    for (let i = 1; i < thin.length; i++) cum.push(cum[i - 1] + thin[i].p.distanceTo(thin[i - 1].p));
-    const total = cum[cum.length - 1] || 1;
-    const sAt = (t) => {
-      if (t <= thin[0].t) return 0;
-      if (t >= thin[thin.length - 1].t) return 1;
-      let lo = 0, hi = thin.length - 1;
-      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (thin[m].t <= t) lo = m; else hi = m; }
-      const u = (t - thin[lo].t) / (thin[hi].t - thin[lo].t || 1);
-      return (cum[lo] + (cum[hi] - cum[lo]) * u) / total;
+    /* the state at a time: cubic Hermite between the integrator's
+       accepted steps, which carry their own velocities */
+    const at = (t) => {
+      let lo = 0, hi = track.length - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (track[m].t <= t) lo = m; else hi = m; }
+      const a = track[lo], b = track[hi], h = b.t - a.t || 1;
+      const s = clamp01((t - a.t) / h), s2 = s * s, s3 = s2 * s;
+      const h00 = 2 * s3 - 3 * s2 + 1, h10 = s3 - 2 * s2 + s, h01 = -2 * s3 + 3 * s2, h11 = s3 - s2;
+      return {
+        x: h00 * a.x + h10 * h * a.vx + h01 * b.x + h11 * h * b.vx,
+        z: h00 * a.z + h10 * h * a.vz + h01 * b.z + h11 * h * b.vz,
+        vx: a.vx + (b.vx - a.vx) * s, vz: a.vz + (b.vz - a.vz) * s,
+      };
     };
 
-    const curve = new THREE.CatmullRomCurve3(thin.map((s) => s.p), false, 'centripetal');
-    const segs = Math.min(900, thin.length * 3);
-    const geo = new THREE.TubeGeometry(curve, segs, 1, RADIAL, false);
-    const centers = new Float32Array(geo.attributes.position.count * 3);
-    const c = new THREE.Vector3();
-    for (let i = 0; i <= segs; i++) {
-      curve.getPointAt(i / segs, c);
-      for (let j = 0; j <= RADIAL; j++) c.toArray(centers, (i * (RADIAL + 1) + j) * 3);
-    }
-    geo.setAttribute('aCenter', new THREE.BufferAttribute(centers, 3));
-
-    const s0 = sAt(b0), s1 = sAt(b1);
-    const craftAt = new THREE.Vector3();
-    const mat = (glow) => new THREE.ShaderMaterial({
-      uniforms: {
-        uCoast: { value: SIGNAL }, uBurn: { value: LIMB }, uInk: { value: INK },
-        uS0: { value: s0 }, uS1: { value: s1 },
-        uCore: { value: glow ? 0.05 : 0.012 }, uBurnW: { value: glow ? 0.11 : 0.027 },
-        uGlow: { value: glow ? 1 : 0 }, uFade: { value: 0 }, uSc: { value: 0 }, uCraft: { value: craftAt },
-      },
-      vertexShader: PATH_VS, fragmentShader: PATH_FS,
-      transparent: true, depthWrite: false, premultipliedAlpha: true,
-      blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending,
+    const gap = (tB - tA) / N;
+    const aAt = new Float32Array(N * 3), aDir = new Float32Array(N * 2), aSize = new Float32Array(N * 2), aWhen = new Float32Array(N * 2);
+    let top = 0;
+    const shots = Array.from({ length: N }, (_, i) => { const t = tA + (i + 0.5) * gap; const q = at(t); q.t = t; q.v = Math.hypot(q.vx, q.vz); top = Math.max(top, q.v); return q; });
+    shots.forEach((q, i) => {
+      aAt.set([q.x, 0, q.z], i * 3);
+      aDir.set([q.vx / q.v, q.vz / q.v], i * 2);
+      aSize.set([q.v * gap * 0.56, (TALL * q.v) / top], i * 2);
+      aWhen.set([(q.t - tA) / (tB - tA), q.t >= b0 && q.t <= b1 ? 1 : 0], i * 2);
     });
-    const group = new THREE.Group();
-    const mats = [mat(true), mat(false)];
-    mats.forEach((m) => group.add(new THREE.Mesh(geo, m)));
-    sys.add(group);
-
-    return { pi, res, track, b0, b1, tA, tB, group, mats, sAt, craftAt, fade: 0 };
+    /* a burn shorter than one step still has to show */
+    if (!aWhen.some((v, i) => i % 2 && v)) aWhen[2 * Math.round((((b0 + b1) / 2 - tA) / (tB - tA)) * N - 0.5) + 1] = 1;
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
+    geo.setIndex([0, 1, 2, 0, 2, 3]);
+    geo.setAttribute('aAt', new THREE.InstancedBufferAttribute(aAt, 3));
+    geo.setAttribute('aDir', new THREE.InstancedBufferAttribute(aDir, 2));
+    geo.setAttribute('aSize', new THREE.InstancedBufferAttribute(aSize, 2));
+    geo.setAttribute('aWhen', new THREE.InstancedBufferAttribute(aWhen, 2));
+    geo.instanceCount = N;
+    const mat = flat(
+      { uCoast: { value: SIGNAL }, uBurn: { value: LIMB }, uPaint: { value: PAINT }, uNow: { value: 0 }, uGrow: { value: 0 }, uFade: { value: 0 } },
+      BLADE_VS, BLADE_FS);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 2;
+    scene.add(mesh);
+    return { pi, res, track, b0, b1, tA, tB, at, mesh, mat, fade: 0, grow: 0 };
   });
 
-  /* ── the craft: a bus, two panels, a bell nozzle, and a plume ── */
+  /* ── the craft: the vehicle off the first screen, small ──── */
   const craft = new THREE.Group();
-  const shellMat = new THREE.MeshStandardMaterial({ color: COL.shell, roughness: 0.4 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: COL.graphite, metalness: 0.6, roughness: 0.35, side: THREE.DoubleSide });
-  craft.add(new THREE.Mesh(roundedBox(0.075, 0.046, 0.046, 0.014), shellMat));
-  const collar = new THREE.Mesh(roundedBox(0.012, 0.05, 0.05, 0.006), darkMat);
-  collar.position.x = 0.014;
-  craft.add(collar);
-  const panelMat = new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 0.3, metalness: 0.5, emissive: SIGNAL, emissiveIntensity: 0.05 });
-  for (const s of [-1, 1]) {
-    const arm = new THREE.Mesh(axleZ(0.0035, 0.03, 8), darkMat);
-    arm.position.z = s * 0.036;
-    craft.add(arm);
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.0035, 0.1), panelMat);
-    panel.position.z = s * 0.1;
-    craft.add(panel);
-  }
-  const nozzle = new THREE.Mesh(
-    new THREE.LatheGeometry([new THREE.Vector2(0.009, 0), new THREE.Vector2(0.011, -0.007), new THREE.Vector2(0.017, -0.021), new THREE.Vector2(0.022, -0.031)], 20),
-    darkMat
-  );
-  nozzle.rotation.z = -Math.PI / 2;
-  nozzle.position.x = -0.037;
-  craft.add(nozzle);
-
-  /* the plume: hot and narrow at the bell, fading as it opens */
-  const plumeMat = new THREE.ShaderMaterial({
-    uniforms: { uBurn: { value: LIMB }, uInk: { value: INK }, uFlick: { value: 1 }, uFade: { value: 0 } },
-    vertexShader: `
-      varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-      void main(){
-        vUv = uv;
-        vN = normalize(normalMatrix * normal);
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vV = -mv.xyz;
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      uniform vec3 uBurn; uniform vec3 uInk; uniform float uFlick; uniform float uFade;
-      varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-      void main(){
-        float y = vUv.y;
-        float mu = abs(dot(normalize(vN), normalize(vV)));
-        float a = pow(y, 1.7) * pow(mu, 1.4) * (0.75 + 0.25 * uFlick) * uFade;
-        vec3 col = mix(uBurn, uInk, pow(y, 7.0) * 0.55);
-        vec3 c = linearToOutputTexel(vec4(col, 1.0)).rgb;
-        gl_FragColor = vec4(c * a, a);
-      }`,
-    transparent: true, depthWrite: false, premultipliedAlpha: true,
-    blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-  });
-  const plume = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.17, 20, 1, true), plumeMat);
-  plume.rotation.z = -Math.PI / 2;
-  plume.position.x = -0.152;
+  const hull = painted('sin(atan(vO.z, vO.x) * 2.0) * (abs(vO.y) < 0.045 ? -1.0 : 1.0) * (vO.y > 0.0 ? 1.0 : -1.0) * step(0.045, abs(vO.y)) - 0.001');
+  craft.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 32), hull));
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 32), new THREE.MeshStandardMaterial({ color: PAINT, roughness: 0.55 }));
+  nose.position.y = 0.15;
+  craft.add(nose);
+  const plumeMat = flat(
+    { uBurn: { value: LIMB }, uPaint: { value: PAINT }, uFade: { value: 0 } },
+    'varying float vY; varying vec3 vN; varying vec3 vV; void main(){ vY = uv.y; vN = normalize(normalMatrix * normal); vec4 m = modelViewMatrix * vec4(position, 1.0); vV = -m.xyz; gl_Position = projectionMatrix * m; }',
+    `uniform vec3 uBurn; uniform vec3 uPaint; uniform float uFade; varying float vY; varying vec3 vN; varying vec3 vV;
+     void main(){
+       float mu = abs(dot(normalize(vN), normalize(vV)));
+       float a = (1.0 - vY) * (1.0 - vY) * smoothstep(0.0, 0.7, mu) * uFade;
+       vec3 c = linearToOutputTexel(vec4(mix(uBurn, uPaint, pow(1.0 - vY, 4.0) * mu * 0.8), 1.0)).rgb;
+       gl_FragColor = vec4(c * a, a);
+     }`);
+  const plume = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.085, 0.5, 24, 1, true).rotateX(Math.PI), plumeMat);
+  plume.position.y = -0.35;
+  plume.scale.y = 1;
   craft.add(plume);
-
-  /* the craft's own light, so it can be found at this distance:
-     white on coast, the warm hue while the engine is on */
-  const lightGeo = new THREE.BufferGeometry();
-  lightGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
-  lightGeo.setAttribute('aSize', new THREE.Float32BufferAttribute([30], 1));
-  lightGeo.setAttribute('aB', new THREE.Float32BufferAttribute([1], 1));
-  const lightCol = INK.clone();
-  const craftLight = new THREE.Points(lightGeo, new THREE.ShaderMaterial({
-    uniforms: { uPR: pr, uColor: { value: lightCol }, uCore: { value: 0 } },
-    vertexShader: DOT_VS, fragmentShader: DOT_FS,
-    transparent: true, depthWrite: false, depthTest: false, premultipliedAlpha: true, blending: THREE.AdditiveBlending,
-  }));
-  craftLight.renderOrder = 5;
-  craft.add(craftLight);
-  craft.scale.setScalar(2.4);
-  sys.add(craft);
-
-  /* position along a run at simulator time t, linear between the
-     integrator's accepted steps, so the craft is fast at periapsis
-     and slow far out, as it is in the run */
-  function at(run, t) {
-    const tr = run.track;
-    let lo = 0, hi = tr.length - 1;
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tr[m].t <= t) lo = m; else hi = m; }
-    const a = tr[lo], b = tr[hi];
-    const u = b.t > a.t ? clamp01((t - a.t) / (b.t - a.t)) : 0;
-    return a.p.clone().lerp(b.p, u);
-  }
+  craft.scale.setScalar(1.15);
+  scene.add(craft);
+  const UP = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
 
   /* ── state ─────────────────────────────────────────────── */
-  let idx = 1, clock = 0, burnGlow = 0;
+  let idx = 0, clock = 0, burnGlow = 0;
   const LOOP = 7.5;
 
   function readout() {
@@ -924,48 +759,40 @@ export function initFlyby(canvas, { reducedMotion = false, hud = null } = {}) {
     set('[data-demo-loss]', fmtPct(r.loss_rel));
   }
 
-  let dist = 8.6;
-  S.onResize = (a) => { dist = 8.6 * Math.max(1, 1.5 / a); pr.value = renderer.getPixelRatio(); };
-  const look = new THREE.Vector3(0, -0.35, 0);
+  let dist = 9;
+  const look = new THREE.Vector3(0, 0.1, 0.1);
+  S.onResize = (a, beside) => { dist = beside ? 8.6 * Math.max(1, 1.05 / a) : 8.2 * Math.max(1, 1.5 / a); };
 
   S.render = (dt, t) => {
     const run = runs[idx];
-    clock = reducedMotion ? LOOP * 0.5 : (clock + dt) % LOOP;
+    clock = reducedMotion ? LOOP * 0.55 : (clock + dt) % LOOP;
     /* linear in the simulator's own time, so the craft keeps the
        run's real pace: fastest at periapsis */
     const u = clock / LOOP;
     const simT = run.tA + (run.tB - run.tA) * u;
-    const pos = at(run, simT);
-    const ahead = at(run, simT + (run.tB - run.tA) * 0.004);
-    craft.position.copy(pos);
-    const dir = ahead.sub(pos);
-    if (dir.lengthSq() > 1e-10) craft.rotation.z = Math.atan2(dir.y, dir.x);
+    const q = run.at(simT);
+    craft.position.set(q.x, 0, q.z);
+    craft.quaternion.setFromUnitVectors(UP, dir.set(q.vx, 0, q.vz).normalize());
     const burning = simT >= run.b0 && simT <= run.b1;
     burnGlow = reducedMotion ? (burning ? 1 : 0) : damp(burnGlow, burning ? 1 : 0, dt, 0.08);
-    plume.visible = burnGlow > 0.01;
-    plumeMat.uniforms.uFade.value = burnGlow;
-    plumeMat.uniforms.uFlick.value = reducedMotion ? 1 : Math.random();
-    plume.scale.y = 0.85 + (reducedMotion ? 0.15 : Math.random() * 0.3);
-    lightCol.copy(INK).lerp(LIMB, burnGlow);
-    lightGeo.attributes.aSize.array[0] = 26 + 14 * burnGlow;
-    lightGeo.attributes.aSize.needsUpdate = true;
+    plumeMat.uniforms.uFade.value = burnGlow * (reducedMotion ? 1 : 0.8 + 0.2 * Math.random());
 
     runs.forEach((r, i) => {
-      const want = i === idx ? 1 : 0;
-      r.fade = reducedMotion ? want : damp(r.fade, want, dt, 0.18);
-      r.group.visible = r.fade > 0.01;
-      const sc = i === idx ? r.sAt(simT) : 1;
-      r.mats.forEach((m) => { m.uniforms.uFade.value = r.fade; m.uniforms.uSc.value = sc; });
+      const on = i === idx;
+      r.fade = reducedMotion ? +on : damp(r.fade, +on, dt, on ? 0.1 : 0.14);
+      r.grow = reducedMotion ? 1 : on ? Math.min(1, r.grow + dt / 1.1) : r.fade < 0.02 ? 0 : r.grow;
+      r.mesh.visible = r.fade > 0.01;
+      r.mat.uniforms.uFade.value = r.fade;
+      r.mat.uniforms.uGrow.value = r.grow;
+      r.mat.uniforms.uNow.value = on ? u : 1;
     });
-    /* the tube's craft uniform is in world space */
-    sys.updateMatrixWorld();
-    run.craftAt.copy(craft.position).applyMatrix4(sys.matrixWorld);
 
-    planet.rotation.y += dt * 0.05;
+    planet.rotation.y += dt * 0.16;
     S.lean.x = damp(S.lean.x, S.lean.tx, dt, 0.5);
     S.lean.y = damp(S.lean.y, S.lean.ty, dt, 0.5);
-    const az = Math.sin(t * 0.08) * 0.12 + S.lean.x * 0.18;
-    camera.position.set(Math.sin(az) * dist, 0.9 - S.lean.y * 0.3, Math.cos(az) * dist);
+    const az = 0.24 + Math.sin(t * 0.08) * 0.14 + S.lean.x * 0.3;
+    const el = 0.5 - S.lean.y * 0.14;
+    camera.position.set(look.x + Math.sin(az) * Math.cos(el) * dist, look.y + Math.sin(el) * dist, look.z + Math.cos(az) * Math.cos(el) * dist);
     camera.lookAt(look);
     renderer.render(scene, camera);
   };

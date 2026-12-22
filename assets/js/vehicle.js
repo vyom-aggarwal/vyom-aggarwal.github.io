@@ -34,8 +34,7 @@ out vec4 o;
 
 const float PI = 3.14159265;
 float aa(float v){ return clamp(v / max(fwidth(v), 1e-5) + 0.5, 0.0, 1.0); }
-float hash(float n){ return fract(sin(n * 127.1) * 43758.5453); }
-float noise(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(hash(i), hash(i + 1.0), f); }
+float flutter(float x){ return sin(x) * 0.5 + sin(x * 2.31 + 1.7) * 0.3 + sin(x * 4.7 + 0.4) * 0.2; }
 
 /* the profile: a bell, a flared skirt, the body, an ogive nose */
 float A0, A1, F0, N0, NL;
@@ -72,22 +71,25 @@ void main(){
   /* the plume: hot at the bell, orange as it opens */
   float back = A0 - 1.2 - s;
   if (uThrust > 0.002 && back > 0.0) {
-    float w = 0.62 + 0.12 * back + 0.10 * (noise(back * 2.3 - uTime * 16.0) - 0.5);
-    float body = 1.0 - smoothstep(0.35, 1.0, abs(d) / w);
-    float fade = exp(-back * 0.085) * uThrust;
+    float grow = smoothstep(0.0, 1.2, back);
+    float w = 0.66 + 0.13 * back + 0.045 * grow * (flutter(back * 2.6 - uTime * 23.0) + sign(d) * 0.6 * flutter(back * 3.4 - uTime * 29.0 + 2.0));
+    float q = abs(d) / w;
+    float body = 1.0 - smoothstep(0.30, 1.0, q);
+    float fade = exp(-back * 0.10) * uThrust;
     float cells = 0.5 + 0.5 * cos(back * 3.6);
-    float core = (1.0 - smoothstep(0.0, 0.42 + 0.12 * cells, abs(d) / w)) * exp(-back * 0.16);
-    vec3 hot = mix(vec3(1.0, 0.33, 0.07), vec3(1.0, 0.95, 0.86), core * (0.55 + 0.45 * cells));
-    float a = clamp(body * fade * 1.15, 0.0, 1.0);
-    float glow = exp(-d * d / (w * w * 5.0)) * exp(-back * 0.12) * uThrust * 0.22;
-    float ga = clamp(a + glow, 0.0, 1.0);
-    col = vec4(mix(vec3(1.0, 0.36, 0.09), hot, a) * ga, ga);
+    float core = (1.0 - smoothstep(0.0, 0.46 + 0.14 * cells, q)) * exp(-back * 0.17);
+    vec3 hot = mix(vec3(1.0, 0.34, 0.08), vec3(1.0, 0.95, 0.86), core * (0.55 + 0.45 * cells));
+    float a = clamp(body * fade * 1.2, 0.0, 1.0);
+    /* keep clear of the canvas edge */
+    float room = min(gl_FragCoord.y, uRes.y - gl_FragCoord.y) / uR;
+    a *= smoothstep(0.0, 0.5, room);
+    col = vec4(hot * a, a);
   }
 
   vec2 pr = profile(s);
   float R = pr.x;
   if (R > 0.0 && abs(d) < R + 0.02) {
-    float q = clamp(d / R, -0.9999, 0.9999);
+    float q = clamp(d, 0.7 / uR - R, R - 0.7 / uR) / R;
     float th = asin(q);
     float ph = th + uRoll;
     vec3 n = normalize(vec3(-pr.y, q, cos(th)));
@@ -131,8 +133,10 @@ void main(){
 
     float dif = max(dot(n, L), 0.0);
     float sp = pow(max(dot(n, normalize(L + V)), 0.0), 90.0);
-    vec3 day = paint * (vec3(0.40, 0.50, 0.62) * (0.35 + 0.65 * up) + vec3(1.0, 0.97, 0.92) * dif * 0.92);
-    day += sp * 0.32;
+    /* sky above, and the light the ground throws back up */
+    vec3 amb = mix(vec3(0.50, 0.55, 0.62), vec3(0.52, 0.56, 0.61), up) + vec3(0.17, 0.16, 0.14) * smoothstep(0.45, 0.0, up);
+    vec3 day = paint * (amb + vec3(1.0, 0.96, 0.90) * smoothstep(0.0, 1.0, dif) * 0.47);
+    day += sp * 0.22;
 
     float dif2 = max(dot(n, L2), 0.0);
     float sp2 = pow(max(dot(n, normalize(L2 + V)), 0.0), 70.0);
@@ -141,7 +145,7 @@ void main(){
 
     vec3 rgb = mix(day, night, uNight);
     float fres = pow(1.0 - n.z, 3.0);
-    rgb += fres * mix(vec3(0.42, 0.62, 0.86) * 0.55, vec3(0.22, 0.36, 0.80) * 0.8, uNight) * (0.3 + 0.7 * up);
+    rgb += fres * mix(vec3(0.42, 0.62, 0.86) * 0.38 * (0.35 + 0.65 * black), vec3(0.22, 0.36, 0.80) * 0.8, uNight) * (0.3 + 0.7 * up);
 
     /* the engine lights its own skirt */
     rgb += vec3(1.0, 0.36, 0.09) * uThrust * exp(-(s - A0 + 1.35) * 1.3) * (0.25 + 0.5 * paint);
@@ -289,14 +293,15 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
   /* a phone gets every other frame: at this speed nobody can tell,
      and it halves the work */
   const skip = matchMedia('(pointer: coarse)').matches ? 24 : 0;
-  let raf = 0, last = 0, seen = true;
+  let raf = 0, last = 0, t0 = 0, seen = true;
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
     if (last && now - last < skip) return;
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
     last = now;
     clock = (clock + dt) % 1000;
-    if (intro < 1) intro = Math.min(1, intro + dt / 1.9);
+    /* on wall-clock time, so a slow machine still sees it arrive */
+    if (intro < 1) { t0 = t0 || now; intro = Math.min(1, (now - t0) / 1900); }
     launch += (want() - launch) * (1 - Math.exp(-dt / 0.12));
     if (!held) {
       vel += (REST - vel) * (1 - Math.exp(-dt / 1.4));
