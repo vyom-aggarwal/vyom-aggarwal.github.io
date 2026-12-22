@@ -92,7 +92,7 @@ const toggleTheme = (() => {
   /* after first paint, but soon: it is what the page opens on. A
      timer, not a frame: a background tab holds frames back */
   setTimeout(() => {
-    import('./vehicle.js?v=5f0c0a2f')
+    import('./vehicle.js?v=e56d761f')
       .then(({ initVehicle }) => initVehicle(canvas, { reducedMotion }))
       .catch(() => { root.classList.add('no-gl'); /* the flat one shows */ });
   }, 60);
@@ -111,7 +111,7 @@ const toggleTheme = (() => {
 })();
 
 /* ── live local time and the copy button (clock.js) ──────── */
-import('./clock.js?v=5f0c0a2f').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
+import('./clock.js?v=e56d761f').then(({ initClock }) => initClock()).catch(() => { /* the times stay hidden */ });
 
 /* ── the manifesto fills as it is read ─────────────────────
    Each line's ink runs left to right as the line crosses the
@@ -148,7 +148,6 @@ import('./clock.js?v=5f0c0a2f').then(({ initClock }) => initClock()).catch(() =>
   const COMMANDS = [
     { group: 'Go to', label: 'About', hint: '', run: go('profile') },
     { group: 'Go to', label: 'Research', hint: '', run: go('research') },
-    { group: 'Go to', label: 'Method', hint: '', run: go('method') },
     { group: 'Go to', label: 'Experience', hint: '', run: go('work') },
     { group: 'Go to', label: 'Education', hint: '', run: go('education') },
     { group: 'Go to', label: 'Recognition', hint: '', run: go('awards') },

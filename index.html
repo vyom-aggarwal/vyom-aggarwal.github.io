@@ -17,9 +17,9 @@
 <meta property="og:description" content="15-year-old student researcher across two labs. Spacecraft dynamics, navigation and uncertainty, and control that has to hold after something fails. High school sophomore, class of 2029.">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" href="assets/favicon.svg?v=3d91b19d" type="image/svg+xml">
-<link rel="icon" href="assets/img/favicon-32.png?v=316f29f9" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=ab809fe1">
+<link rel="icon" href="assets/favicon.svg?v=6aac2f66" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png?v=59fe0e1b" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=daa0952b">
 
 <script>
   /* Before any paint: the JS flag the entrances are gated on, and the
@@ -37,9 +37,9 @@
 
 <link rel="preload" href="assets/fonts/livery.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/Geist-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/tokens.css?v=5f0c0a2f">
-<link rel="stylesheet" href="assets/css/base.css?v=5f0c0a2f">
-<link rel="stylesheet" href="assets/css/hero.css?v=5f0c0a2f">
+<link rel="stylesheet" href="assets/css/tokens.css?v=e56d761f">
+<link rel="stylesheet" href="assets/css/base.css?v=e56d761f">
+<link rel="stylesheet" href="assets/css/hero.css?v=e56d761f">
 <!-- Only the first screen's styles block the first paint. The rest are
      linked in the body, just before the sections that use them: a body
      stylesheet holds back only what follows it. -->
@@ -85,7 +85,6 @@
     <nav class="nav__links" aria-label="Sections">
       <a href="#profile">About</a>
       <a href="#research">Research</a>
-      <a href="#method">Method</a>
       <a href="#work">Work</a>
       <a href="#awards">Awards</a>
     </nav>
@@ -110,7 +109,6 @@
   <nav class="menu__links" aria-label="Sections">
     <a href="#profile">About</a>
     <a href="#research">Research</a>
-    <a href="#method">Method</a>
     <a href="#work">Work</a>
     <a href="#awards">Awards</a>
     <a href="#contact">Contact</a>
@@ -170,8 +168,8 @@
 </section>
 
 <!-- ═══════════════ 01 · ABOUT ═══════════════ -->
-<link rel="stylesheet" href="assets/css/sections.css?v=5f0c0a2f">
-<link rel="stylesheet" href="assets/css/projects.css?v=5f0c0a2f">
+<link rel="stylesheet" href="assets/css/sections.css?v=e56d761f">
+<link rel="stylesheet" href="assets/css/projects.css?v=e56d761f">
 
 <div class="strip" aria-hidden="true"><i></i><i></i></div>
 
@@ -345,7 +343,7 @@
               </button>
             </div>
           </div>
-          <input class="stepper__range" type="range" min="0" max="500" step="1" value="0"
+          <input class="stepper__range" type="range" min="0" max="500" step="any" value="0"
                  aria-label="Trial step" aria-valuetext="Step 1 of 6, Premise" data-step-range>
           <ol class="stepper__ticks">
           <li><button type="button" data-step-go="1" aria-current="true">Premise</button></li>
@@ -782,41 +780,7 @@
   </div>
 </section>
 
-<!-- ═══════════════ 03 · METHOD ═══════════════ -->
-<section class="sec on-sky" id="method" aria-labelledby="method-title">
-  <div class="wrap">
-    <div class="sec__intro">
-      <h2 class="sec__title disp" id="method-title">The instrument first.<br>The result after.</h2>
-      <p class="sec__lede">The same four steps, both projects.</p>
-    </div>
-
-    <ol class="steps4">
-      <li class="steps4__item">
-        <h3 class="steps4__title">Instrument</h3>
-        <p class="steps4__body">Build the measurement before trusting it. The fault-recovery criterion
-          scored 100% recovery alongside a 36.5% fall rate, so it was rebuilt, and every recovery number
-          from before was discarded.</p>
-      </li>
-      <li class="steps4__item">
-        <h3 class="steps4__title">Reproduce</h3>
-        <p class="steps4__body">From a clean clone, with one command. The Oberth atlas's latest audit
-          rebuilt 69 of 69 outputs identically, with 600 tests passing.</p>
-      </li>
-      <li class="steps4__item">
-        <h3 class="steps4__title">Quote</h3>
-        <p class="steps4__body">Every figure traces to something real: a CSV, a numbers file, or a
-          simulator run. Where a figure could only be invented, there is no figure.</p>
-      </li>
-      <li class="steps4__item">
-        <h3 class="steps4__title">Bound</h3>
-        <p class="steps4__body">Say what is not established. The atlas's claim register lists nine
-          claims as provisional or assumption-dependent, each with what would settle it.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<!-- ═══════════════ 04 · WORK ═══════════════ -->
+<!-- ═══════════════ 03 · WORK ═══════════════ -->
 <section class="sec" id="work" aria-labelledby="work-title">
   <div class="wrap">
     <h2 class="sec__title disp" id="work-title">Two labs, and the work around them.</h2>
@@ -858,7 +822,7 @@
   </div>
 </section>
 
-<!-- ═══════════════ 04.1 · EDUCATION ═══════════════ -->
+<!-- ═══════════════ 03.1 · EDUCATION ═══════════════ -->
 <section id="education" aria-labelledby="education-title">
   <h2 class="u-sr" id="education-title">Education</h2>
   <div class="edu">
@@ -883,7 +847,7 @@
   </div>
 </section>
 
-<!-- ═══════════════ 05 · AWARDS ═══════════════ -->
+<!-- ═══════════════ 04 · AWARDS ═══════════════ -->
 <section class="sec drumsec" id="awards" aria-labelledby="awards-title" data-drum>
   <div class="drum__pin"><div class="wrap">
     <h2 class="sec__title disp" id="awards-title">Recognition and competition.</h2>
@@ -943,8 +907,8 @@
 
 </main>
 
-<!-- ═══════════════ 06 · CONTACT ═══════════════ -->
-<link rel="stylesheet" href="assets/css/footer.css?v=5f0c0a2f">
+<!-- ═══════════════ 05 · CONTACT ═══════════════ -->
+<link rel="stylesheet" href="assets/css/footer.css?v=e56d761f">
 <div class="strip" aria-hidden="true"><i></i><i></i></div>
 <footer class="foot on-black" id="contact">
   <div class="wrap">
@@ -966,7 +930,6 @@
         <ul>
           <li><a href="#profile"><span>About</span><span class="foot__meta">Manifesto</span></a></li>
           <li><a href="#research"><span>Research</span><span class="foot__meta">02 projects</span></a></li>
-          <li><a href="#method"><span>Method</span><span class="foot__meta">04 steps</span></a></li>
           <li><a href="#work"><span>Work</span><span class="foot__meta">04 roles</span></a></li>
           <li><a href="#education"><span>Education</span><span class="foot__meta">02 schools</span></a></li>
           <li><a href="#awards"><span>Awards</span><span class="foot__meta">06 awards</span></a></li>
@@ -1023,8 +986,8 @@
 }
 </script>
 
-<script type="module" src="assets/js/hero.js?v=5f0c0a2f"></script>
-<script type="module" src="assets/js/projects.js?v=5f0c0a2f"></script>
-<script type="module" src="assets/js/sections.js?v=5f0c0a2f"></script>
+<script type="module" src="assets/js/hero.js?v=e56d761f"></script>
+<script type="module" src="assets/js/projects.js?v=e56d761f"></script>
+<script type="module" src="assets/js/sections.js?v=e56d761f"></script>
 </body>
 </html>

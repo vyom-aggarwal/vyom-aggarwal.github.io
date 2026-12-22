@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   SECTIONS — about, research, method, work, education, awards.
+   SECTIONS — about, research, work, education, awards.
    ═══════════════════════════════════════════════════════════ */
 
 .sec { padding-block: var(--section-y); }
@@ -177,28 +177,6 @@ html:not(.js) .demo { display: none; }
 }
 
 .nojs-note { display: none; }
-
-/* ═══ method: a roll pattern you can read ════════════════════
-   Four stages, two courses. The name and the account of each stage
-   trade places from one to the next, which is what makes the blocks
-   alternate. */
-.steps4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; margin-top: var(--s-7); }
-.steps4__item { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
-.steps4__title, .steps4__body { padding: clamp(20px, 2vw, 36px); }
-.steps4__title {
-  display: flex; align-items: flex-end; min-height: clamp(180px, 20vw, 340px);
-  font-family: var(--font-disp); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 0.8;
-  font-size: clamp(2rem, 3.55vw, 4rem); container-type: normal;
-  background: #0B0D10; color: #F2F5F8;
-}
-.steps4__body { background: #F2F5F8; color: #333C46; font-size: var(--fs-body); line-height: 1.5; }
-.steps4__item:nth-child(even) .steps4__title { order: 2; align-items: flex-start; }
-@media (max-width: 1000px) {
-  .steps4 { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; margin-inline: calc(-1 * var(--gutter)); }
-  .steps4__item { grid-row: auto; grid-template-rows: auto; grid-template-columns: minmax(0, 1fr); }
-  .steps4__item .steps4__title, .steps4__item:nth-child(even) .steps4__title { order: 0; min-height: 0; padding-block: 34px 22px; font-size: clamp(2.8rem, 13vw, 5rem); }
-  .steps4__title, .steps4__body { padding-inline: var(--gutter); }
-}
 
 /* ═══ work ═══════════════════════════════════════════════════ */
 .roles { margin-top: var(--s-7); }

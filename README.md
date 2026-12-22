@@ -93,7 +93,7 @@ carries one.
 ## What the page is
 
 Sections behind one set of anchors: `#overview`, `#profile`, `#research` (also
-`#projects`), `#method`, `#work`, `#education`, `#awards`, `#contact`.
+`#projects`), `#work`, `#education`, `#awards`, `#contact`.
 
 The look is a launch vehicle's livery: the black and white blocks, called a
 roll pattern, that let cameras measure how far a rocket has turned. Flat sky
@@ -131,7 +131,7 @@ only without reduced motion. A window 800px tall or shorter gets a compact
 slide, and `sections.js` unpins any slide that still does not fit
 (`.is-unpinned`).
 
-Method is a checkerboard, Work a list of organisations, Education two
+Work is a list of organisations, Education two
 edge-to-edge blocks, and Awards a six-sided drum turned by the scroll (a plain
 list on phones, under reduced motion and without scripting). ⌘K / Ctrl K opens
 a command menu.
