@@ -1,15 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Vyom Aggarwal">
   <!--
-    The mark: an A drawn as a flyby. The path is the letter, its two
-    legs the A's sides and its turn at periapsis the apex; the planet
-    sits inside the turn as the A's counter. One colour throughout.
-
-    On a dark tile so it reads on light and dark browser chrome alike.
+    The mark from the site's header: V and A sharing a stroke. On a dark
+    tile so it reads on light and dark browser chrome alike.
   -->
-  <rect width="32" height="32" rx="7" fill="#0A0A0B"/>
-  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="#EDEDE7" stroke-opacity=".12"/>
-  <g transform="translate(16 16) scale(0.86) translate(-16 -16.5)">
-    <circle cx="16" cy="17.6" r="2.9" fill="#EDEDE7"/>
-    <path d="M5 27 C10.5 15.5 12.6 5.5 16 5.5 C19.4 5.5 21.5 15.5 27 27" fill="none" stroke="#EDEDE7" stroke-width="2.7" stroke-linecap="round"/>
-  </g>
+  <rect width="32" height="32" rx="7" fill="#0B0D10"/>
+  <path transform="translate(3.5 6) scale(.714286)" fill="#F2F5F8" d="M0 0H8L13 16L18 0H26L35 28H27L22 12L17 28H9Z"/>
 </svg>
