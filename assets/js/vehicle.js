@@ -13,8 +13,8 @@
    pixel has a closed form: at distance d from the axis, where the
    radius is R, the angle round the body is asin(d / R). The tail is
    turned a few degrees toward the viewer (LEAN), which is what lets
-   you see into the engine bell; every ring round the body is then a
-   thin ellipse. Lengths are in body radii.
+   you see into the engine bell; every ring back there is then a thin
+   ellipse. The name is square on, so its letters stand straight. Lengths are in body radii.
 
    The exhaust is noise carried down the axis: a white core with a
    chain of shock diamonds in it, a burning edge that the turbulence
@@ -196,7 +196,9 @@ void main(){
     float q = clamp(d, 0.7 / uR - R, R - 0.7 / uR) / R;
     float th = asin(q);
     float at = s;
-    s = max(s - R * cos(th) * LEAN, A0 + 0.001);
+    /* only the tail is turned: by the name it is square on again, so
+       the letters stand straight */
+    s = max(s - R * cos(th) * LEAN * (1.0 - smoothstep(A0, A1, s)), A0 + 0.001);
     float ph = th + uRoll;
     vec3 n = normalize(vec3(-pr.y, q, cos(th)));
 
@@ -391,7 +393,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
   const root = document.documentElement;
   const isNight = () => (root.dataset.theme === 'dark' ? 1 : 0);
 
-  let W = 0, H = 0, dpr = 1, R = 100, tilt = 0.12, narrow = null, name = null;
+  let W = 0, H = 0, dpr = 1, R = 100, tilt = 0.12, mid = 0, narrow = null, name = null;
   const resize = () => {
     const r = canvas.getBoundingClientRect();
     dpr = soft ? 0.5 : Math.min(devicePixelRatio || 1, 2);
@@ -409,12 +411,17 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     }
-    /* the band between the texts: the canvas laps 56px over each (CSS).
-       A short one flattens the climb, then thins the vehicle, so that
-       standing still it never covers a word */
+    /* the name keeps its size. Where the band between the texts is
+       short (the canvas laps 56px over each, CSS) the vehicle climbs
+       less steeply and sits lower; only if that is not enough does it
+       get smaller, and never by more than a tenth */
     const band = H - 112;
-    tilt = narrow ? 0.2 : Math.min(0.115, Math.max(0.045, (band * 0.42) / W));
-    R = Math.min((W * (narrow ? 0.84 : 0.88)) / (2 * name.half), Math.max(44, (band + 12 - W * tilt) / 2));
+    const beside = W > 860;            /* the text below is in two columns */
+    const across = W * (beside ? 0.5 : 1);
+    R = Math.min((W * (narrow ? 0.84 : 0.88)) / (2 * name.half), H * (narrow ? 0.3 : 0.29));
+    R = Math.max(R * 0.9, Math.min(R, (band - across * 0.05) / 2));
+    tilt = Math.min(narrow ? 0.2 : 0.115, Math.max(0.05, (band - 2 * R) / across));
+    mid = Math.max(H / 2, beside ? 56 + R + (W * tilt) / 2 : 0);
   };
 
   /* ── motion ─────────────────────────────────────────────── */
@@ -455,9 +462,9 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
     const thrust = Math.min(1, launch * 7);
     const shake = thrust * Math.sin(clock * 71) * 0.0016;
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
-    gl.uniform2f(U.uAt, canvas.width / 2, canvas.height * 0.5);
+    gl.uniform2f(U.uAt, canvas.width / 2, canvas.height - mid * dpr);
     gl.uniform1f(U.uR, R * dpr);
-    gl.uniform1f(U.uTilt, tilt + shake + launch * 0.05);
+    gl.uniform1f(U.uTilt, tilt + shake + (mid > H / 2 ? 0 : launch * 0.05));
     gl.uniform1f(U.uRoll, -roll);
     gl.uniform1f(U.uTravel, travel);
     gl.uniform1f(U.uThrust, thrust);

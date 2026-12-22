@@ -66,8 +66,10 @@ The README describes what each part is. What it does not say:
   `footer.css` just before the footer. The `<noscript>` overrides in the head are
   prefixed `html:not(.js)` so they still beat the later sheets.
 - **The vehicle** sizes itself to the band between the two blocks of hero text:
-  a short window flattens its climb, then thins it. The tail is turned a few
-  degrees toward the viewer (`LEAN`) so the bell can be seen into.
+  a short window flattens its climb and lowers it. The name keeps its size (it
+  may shrink by a tenth at most): an earlier version thinned the vehicle freely
+  and the owner found the name squeezed. Only the tail is turned toward the
+  viewer (`LEAN`) so the bell can be seen into; the letters stand straight.
 - **The quadruped's trail** is a ring of instanced lines written every 1/14 s and
   carried back by the ground's own run, so spacing is speed. The robot's speed is
   part of the schematic, not data.

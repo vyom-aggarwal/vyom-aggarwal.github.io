@@ -56,15 +56,22 @@ html:not(.js) .hero__vehicle, .no-gl .hero__vehicle { display: none; }
 .hero__lede { margin-top: 10px; color: var(--ink-2); font-size: var(--fs-sm); max-width: 42em; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s-4); }
 
+@media (max-height: 800px) and (min-width: 861px) {
+  .hero__title { font-size: clamp(2.5rem, 10.4vh, 5.4rem); }
+}
 @media (max-height: 720px) and (min-width: 861px) {
   .hero__title { font-size: clamp(2.5rem, 9vh, 4.6rem); }
-  .hero__facts { padding-top: var(--s-3); }
-  .hero__cta { margin-top: var(--s-3); }
+  .hero__facts { padding-top: 14px; }
+  .hero__foot { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); padding-bottom: 22px; }
+  .hero__sub { font-size: 1.0625rem; }
+  .hero__lede { margin-top: 6px; font-size: 0.875rem; }
+  .hero__cta { margin-top: 14px; }
+  .hero__cta .btn { min-height: 46px; }
 }
 @media (max-width: 860px) {
   .hero__foot { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .hero__facts { justify-content: flex-start; }
-  .hero__title { font-size: clamp(2.6rem, 12.4vw, 5rem); }
+  .hero__title { font-size: clamp(2.6rem, 1.3rem + 7.1vw, 5rem); }
   .hero__stage { min-height: 250px; }
 }
 @media (max-width: 480px) { .hero__cta .btn { flex: 1; padding: 0 14px; } }
