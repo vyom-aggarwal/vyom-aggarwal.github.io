@@ -116,7 +116,8 @@ vec4 exhaust(float b0, float d, float start){
   float side = d + (fbm(vec2(b * 0.55 - T * 3.2, 4.0)) - 0.5) * 0.16 * smoothstep(1.0, 7.0, b);
 
   /* the jet: necks in and swells once a shock cell */
-  float cell = 1.55, u = b / cell, f = fract(u);
+  float beat = sin(T * 37.0) * 0.5 + sin(T * 23.3 + 1.0) * 0.5;
+  float cell = 1.55 * (1.0 + 0.035 * beat + 0.02 * sin(T * 11.0)), u = b / cell, f = fract(u);
   float dying = exp(-b * 0.13);
   float w = BE * (0.93 - 0.11 * (0.5 - 0.5 * cos(u * 6.28318)) * dying) + 0.055 * b;
   float q = abs(side) / w;
@@ -124,8 +125,11 @@ vec4 exhaust(float b0, float d, float start){
   /* turbulence, fine and quick at the lip, large and slow downstream */
   float grow = smoothstep(0.0, 6.0, b);
   vec2 flow = vec2(b * 1.25 - T * 9.5, side * 2.6 + 11.0);
-  vec2 bend = vec2(fbm(flow * 0.8), fbm(flow * 0.8 + 31.7)) - 0.5;
-  float lump = billow(flow * vec2(0.9, 1.0) + bend * 1.6);
+  /* what bends the flow moves slower than it and across it, so the
+     flames change shape as they go instead of sliding past whole */
+  vec2 slow = vec2(b * 1.0 - T * 5.6, side * 2.1 + 11.0);
+  vec2 bend = vec2(fbm(slow + vec2(0.0, T * 1.9)), fbm(slow + vec2(31.7, -T * 1.6))) - 0.5;
+  float lump = billow(flow * vec2(0.9, 1.0) + bend * 2.1);
   float streak = fbm(vec2(b * 0.9 - T * 15.0, side * 9.0 + 40.0));
 
   float edge = q + (lump - 0.24) * mix(0.16, 1.35, grow) ;
@@ -142,7 +146,7 @@ vec4 exhaust(float b0, float d, float start){
   float cone = exp(-pow((q + waver * 0.5 - m * 0.84) / (0.06 + 0.05 * grow), 2.0)) * smoothstep(1.0, 0.6, m);
   float ahead = f - 0.5;                       /* the disc, then a tail that thins out */
   float after = 1.0 - smoothstep(0.35, 1.0, (q + waver) / 0.40 + max(-ahead / 0.10, ahead / 0.44));
-  heat += (cone * 0.15 + after * 0.62) * dying;
+  heat += (cone * 0.15 + after * (0.62 + 0.16 * beat)) * dying;
   heat -= 0.24 * dying * smoothstep(0.75, 0.0, q) * (0.5 + 0.5 * cos((u - 0.12) * 6.28318));
 
   vec3 c = mix(vec3(0.62, 0.10, 0.02), vec3(1.0, 0.30, 0.04), smoothstep(0.02, 0.34, heat));
@@ -154,7 +158,8 @@ vec4 exhaust(float b0, float d, float start){
      the fire itself at night */
   float ws = 0.80 + 0.17 * b;
   vec2 drift = vec2(b * 0.95 - T * 5.2, side * 1.35);
-  vec2 bs = vec2(fbm(drift * 0.7 + 3.0), fbm(drift * 0.7 + 57.0)) - 0.5;
+  vec2 ds = vec2(b * 0.66 - T * 2.6, side * 0.95);
+  vec2 bs = vec2(fbm(ds + vec2(3.0, T * 0.9)), fbm(ds + vec2(57.0, -T * 0.8))) - 0.5;
   float puff = billow(drift + bs * 1.5);
   float above = billow(drift + bs * 1.5 + vec2(0.0, 0.16));
   float es = abs(side) / ws + (puff - 0.34) * 0.95;
@@ -434,6 +439,24 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
     return Math.min(1.4, Math.max(0, scrollY / run));
   };
 
+  /* the exhaust's own clock. Scrolling moves the vehicle far faster
+     than its gas streams, and a flame that only kept its usual pace
+     would ride along like a picture; so the faster the vehicle moves,
+     either way, the faster the gas leaves it */
+  let gas = 0, wasAt = null;
+  const travelAt = () => {
+    const e = 1 - (1 - intro) ** 4;
+    /* far enough that the bell and most of the plume leave the frame */
+    const span = W / R;
+    return -(1 - e) * (span + name.half * 2 + 8) + launch * launch * (span + name.half + 14);
+  };
+  const stream = (dt) => {
+    const at = travelAt();
+    const speed = wasAt === null || dt <= 0 ? 0 : Math.abs(at - wasAt) / dt;   /* radii a second */
+    wasAt = at;
+    gas = (gas + dt * (1 + Math.min(2.4, speed / 7))) % 1000;
+  };
+
   let held = false, lastY = 0;
   if (!reducedMotion && !soft) {
     canvas.addEventListener('pointerdown', (e) => {
@@ -454,11 +477,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
   }
 
   const draw = () => {
-    const e = 1 - (1 - intro) ** 4;
-    const go = launch * launch;
-    /* far enough that the bell and most of the plume leave the frame */
-    const span = W / R;
-    const travel = -(1 - e) * (span + name.half * 2 + 8) + go * (span + name.half + 14);
+    const travel = travelAt();
     const thrust = Math.min(1, launch * 7);
     const shake = thrust * Math.sin(clock * 71) * 0.0016;
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
@@ -469,7 +488,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
     gl.uniform1f(U.uTravel, travel);
     gl.uniform1f(U.uThrust, thrust);
     gl.uniform1f(U.uNight, night);
-    gl.uniform1f(U.uTime, clock);
+    gl.uniform1f(U.uTime, gas);
     gl.uniform1f(U.uHalf, name.half);
     gl.uniform1f(U.uReps, name.reps);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -493,6 +512,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
       roll += vel * dt;
     }
     night += (isNight() - night) * (1 - Math.exp(-dt / 0.18));
+    stream(dt);
     draw();
   };
   const start = () => { if (!raf && seen && !document.hidden && !reducedMotion && !soft) { last = 0; raf = requestAnimationFrame(frame); } };
@@ -504,7 +524,7 @@ export async function initVehicle(canvas, { reducedMotion = false } = {}) {
   if (soft && !reducedMotion) {
     let due = 0;
     addEventListener('scroll', () => {
-      if (!due && seen) due = requestAnimationFrame(() => { due = 0; launch = want(); clock = launch * 2; draw(); });
+      if (!due && seen) due = requestAnimationFrame(() => { due = 0; launch = want(); gas = launch * 9; draw(); });
     }, { passive: true });
   }
   if (reducedMotion || soft) new MutationObserver(() => { night = isNight(); draw(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
